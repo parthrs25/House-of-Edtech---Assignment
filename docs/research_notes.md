@@ -1,123 +1,427 @@
-# Quantitative Strategy Research Notes — Literature Synthesis & Alpha Blueprint
+# Quantitative Strategy Research Notes — Literature, Decision Log & Project Pipeline
 
-> **Purpose:** Reference guide synthesizing recent quantitative equity research (2023–2026) and foundational microstructure literature directly mapped to `data.csv` (40 anonymised Indian equities, 750 trading days, daily closing-price execution, 5 bps cost per rupee traded).
-> **Note for submission:** This is an internal working reference kept in the workspace folder; it will **not** be included in the final `<Full_Name>.zip` submission (which takes only `writeup.pdf`, `code.py`, and `ai_log.pdf`).
+> **Purpose:** The project's single record of *what we know* (literature + data forensics), *what we decided*, *why*, and *how we will build it*. Everything maps to `data.csv` (40 anonymised Indian equities, 750 trading days, closing-price execution, 5 bps cost per rupee traded).
+> **Version:** v2 (2026-11-27). v1 = the original draft; `git log -p docs/research_notes.md` shows every change.
+> **Role:** reference **and pre-registration** document. The alpha hypotheses in §5 are written down *before* any backtest is run, so the later selection of "top alphas" is auditable.
+> **Submission note:** internal working reference; it will **not** go in the final `<Full_Name>.zip` (which takes only `writeup.pdf`, `code.py`, `ai_log.pdf`).
+> **Reading order:** §0 decision log → §1 constraints & data traps → §2 literature → §3 corrections to v1 → §5 alpha library → §6 pipeline.
 
 ---
 
-## 1. Dataset & Execution Constraints (Anchor for All Research Choices)
+## 0. Decision & Change Log
 
-| Constraint | Specification from `Assignment_Brief.pdf` | Design Implication |
+| ID | Date | Decision / change | Why | Status |
+|---|---|---|---|---|
+| D1 | 2026-11-27 | v1 notes are treated as a reference, not a to-do list. Alpha ideas were re-derived from an independent literature search (§2). | Avoid anchoring on one pre-formed plan; v1 contained citation and theory errors (§3). | Done |
+| D2 | 2026-11-27 | Mandatory data-cleaning rules adopted (§1.2): dedupe, STK18 split-adjust, STK11 bad-tick repair, STK17 delisting exit, rename `xdate` → `date`. | Two corrupted price events create fake −50% / +930% / −90% returns that contaminate every return-based signal. | Adopted |
+| D3 | 2026-11-27 | All preliminary statistics in v1 (ICs, correlations, drift) are marked **stale — recompute after cleaning**. | The STK18 split day is a −50% "move" on 26% delivery — exactly the low-delivery bucket the delivery×return idea relies on. | Pending recompute |
+| D4 | 2026-11-27 | Citation fixes: withdrawn paper removed, wrong title corrected, unverified references flagged (§3, §9). | Every citation in the write-up must survive interview scrutiny. | Done |
+| D5 | 2026-11-27 | Cost-control theory corrected: proportional costs (our 5 bps) → **no-trade band** is the theoretically matched tool. Partial rebalancing (Gârleanu–Pedersen) is the *quadratic*-cost solution and is kept only as a comparator. Smoothing, bands and partial rebalancing are tested as **alternatives, not stacked**. | Classic proportional-cost theory; GP (2013) assumptions; arXiv 2411.07949. | Adopted |
+| D6 | 2026-11-27 | Baseline = **pre-declared** raw 1-day reversal (B0), instead of "the worst performer, chosen after the run". | Picking the worst alpha ex post inflates every relative improvement. Literature predicts B0 fails net of Indian costs, so it is a natural weak baseline anyway. | Proposed — awaiting confirmation |
+| D7 | 2026-11-27 | Development window 2023-01-02 → 2024-12-31; **locked holdout** 2025-01-01 → 2025-11-14, run exactly once. | All selection on dev only; holdout exposes decay honestly (incl. the `analyst_rev` break). | Proposed — awaiting confirmation |
+| D8 | 2026-11-27 | Only the top-K (K = 3) alphas from the dev tournament are optimised; all others are reported but frozen. | Project requirement; also limits degrees of freedom. | Adopted |
+| D9 | 2026-11-27 | Signal-combination default = **equal weight** of standardised signals; fitted (IC) weights allowed only if shrunk ≥ 50% toward equal. | With short histories, equal weight beats fitted weights out of sample. | Adopted |
+| D10 | 2026-11-27 | `sentiment` is never used at its same-day value. It is tested (i) at its legal lag, (ii) as a news/no-news conditioner of reversal, (iii) as a price-orthogonal residual. | Its same-day correlation is a timing illusion; Chan (2003) / Tetlock give a legitimate channel. | Adopted |
+| D11 | 2026-11-27 | The 2025 `analyst_rev` break is tested for a **backfill** explanation alongside decay/crowding. | Backfilled history is the most common failure mode of vendor trial data, and it changes the "would you pay?" answer. | Adopted |
+| D12 | 2026-11-27 | `retail_flow` is tested in both signs and as a conditioner before being called noise. | Post-2021 literature finds retail flow either dead or contrarian. | Adopted |
+| D13 | 2026-11-27 | Dropped: strategy-level volatility timing, ML/RL signal weighting (e.g. PPO), changepoint models. MAX/lottery = low priority. | T = 750, N = 40 is far too little data; vol-managed portfolios fail OOS; break-date CIs span decades. | Adopted |
+| D14 | 2026-11-27 | Every backtest run is appended to a trial ledger; the final strategy reports a deflated Sharpe ratio using the ledger's trial count. | Multiple-testing control and audit trail. | Adopted |
+
+---
+
+## 1. Dataset & Execution Constraints
+
+### 1.1 Constraints (from `Assignment_Brief.pdf`)
+
+| Constraint | Specification | Design implication |
 |---|---|---|
-| **Universe & Span** | 40 anonymised Indian stocks, 5 sectors (8 each), ~3 years (`2023-01-02` to `2025-11-14`) | Small cross-section ($N=40$) and short horizon ($T=750$) → **high overfitting risk**; keep models simple, low-parameter, and economically grounded. |
-| **Execution** | Buy/sell at closing price (`15:30`), long or short, point-in-time only | No intraday/open fills; signals known at `07:00` next morning (`sentiment`) cannot execute until `t+1` close → earliest return is `close(t+1) → close(t+2)`. |
-| **Transaction Cost** | 5 bps (0.05%) per rupee bought or sold (`10 bps` round-trip) | Turnover is a first-order constraint. A daily signal with `100%` daily turnover bleeds `5 bps/day` (`~12.6%/yr`), wiping out weak fast alphas. |
-| **Market Drift** | Strong positive drift (`~+0.11%/day`, 36/40 stocks positive) | Must enforce **dollar neutrality** ($\sum w_i = 0$) and test **sector neutrality** ($\sum_{i \in s} w_i = 0$) so market/sector beta is never mistaken for alpha. |
+| **Universe & span** | 40 anonymised stocks, 5 sectors × 8, `2023-01-02` → `2025-11-14` (750 trading days) | Small N and short T → **high overfitting risk**. Few parameters, economically motivated, fixed in advance. |
+| **Execution** | Buy/sell at the close (15:30), long or short, only with information known at that moment | A position set at close *t* earns the close-to-close return *t → t+1*. `sentiment` (published 07:00 on *t+1*) can first be traded at close *t+1*, so its earliest return is close(*t+1*) → close(*t+2*). |
+| **Transaction cost** | 5 bps per rupee bought or sold | Turnover is first-order. Trading 100% of the gross book per day ($\sum_i \lvert \Delta w_i \rvert = 1$) costs 5 bps/day ≈ 12.6%/yr of gross. |
+| **Market drift** | Strong positive drift (v1 figure: ~+0.11%/day, 36/40 stocks up — *stale, recompute after cleaning*) | Enforce **dollar neutrality** and **sector neutrality** so market/sector beta is never mistaken for alpha. |
+| **Effort & format** | ~60 min expected; 2-page write-up; code must run top-to-bottom on `data.csv` | Exploration may be broad, but `code.py` and `writeup.pdf` must stay lean. Conclusions first. |
+
+### 1.2 Data-quality findings & cleaning rules (NEW in v2)
+
+Scan performed 2026-11-27 on the raw file (29,831 rows).
+
+| # | Issue | Evidence | Cleaning rule |
+|---|---|---|---|
+| Q1 | Header names the date column `xdate` | First line of `data.csv` | Rename to `date` on load. |
+| Q2 | **42 exact duplicate rows** (28 tickers affected; e.g. STK19 has 754 rows for 750 dates) | `df.duplicated().sum() == 42` | Drop exact duplicates; assert `(date, ticker)` is unique afterwards. |
+| Q3 | **STK11 bad tick, 2025-01-14**: close = 6907.42 while O/H/L = 672.49 / 692.42 / 670.86 | Close lies outside [low, high]; implied return +930% then −90% next day; 6907.42 / 10 = 690.74 fits the bar | Repair close to 690.74 (÷10). Generic rule: flag any close outside [low, high]. |
+| Q4 | **STK18 unadjusted 1:2 split, 2024-02-01**: prev close 6666.68 → open 3337.87 (ratio 1.997); volume roughly doubles afterwards | Gap ≈ −50% with no reversal | Divide O/H/L/C before 2024-02-01 by 2, multiply volume by 2 (`delivery_pct` is a ratio, so unchanged). Generic rule: flag overnight gaps ≈ −(1 − 1/k), k ∈ {2, 3, 4, 5, 10}, that do not revert. |
+| Q5 | **STK17 delisted** — last row 2025-01-23 (540 rows) | Ticker ends early | Exit at the last close (2025-01-23), paying exit cost; weight 0 afterwards. Caveat: the true delisting price is unknown. |
+| Q6 | 1 OHLC violation | Same row as Q3 | Fixed by Q3. |
+| — | Checked and clean | No other absolute return > 10%, no other absolute gap > 10%, no high = low bars, no zero volume; 7 unchanged closes (benign) | — |
+
+**Cleaning order:** Q1 → Q2 → Q3 → Q4 → compute returns → Q5 inside the backtest.
 
 ---
 
-## 2. Literature Synthesis & Direct Translation to `data.csv`
+## 2. Literature Synthesis & Translation to `data.csv`
 
-### Theme A: Delivery Percentage × Return Dynamics (Informed Continuation vs. Speculative Reversal)
-- **Key Literature:**
-  - **Llorente, Michaely, Saar & Wang (2002), *Review of Financial Studies*** — *"Dynamic Volume-Return Relation of Individual Stocks"*: Distinguishes between **hedging/liquidity-driven trading** (temporary price impact → **negative return autocorrelation / reversal**) and **informed/speculative conviction trading** (gradual information diffusion → **positive return autocorrelation / continuation**).
-  - **NSE Deliverable Volume Studies (2023–2025)**: Unlike US markets, NSE publishes daily `delivery_pct` (Deliverable Quantity / Total Traded Quantity). High `delivery_pct` indicates shares entering Demat accounts (institutional accumulation/conviction); low `delivery_pct` reflects intraday squaring-off and speculative retail/algo churn.
-- **Direct Mapping to `data.csv`:**
-  - `delivery_pct` is free exchange data known just before the close (`15:30`).
-  - Preliminary forensic test confirmed the exact Llorente/NSE mechanism in `data.csv`:
-    - Low delivery (`<40%`): `corr(r_t, r_{t+1..5}) = -0.050` (strong short-term reversal).
-    - High delivery (`>55%`): `corr(r_t, r_{t+1..5}) = +0.019` (continuation/drift).
-    - Interaction `(delivery_pct - mean) × ret_1d` yields 5-day IC `= +0.037` ($t = +6.32$), remarkably **consistent across all 3 years** (`2023: +0.038`, `2024: +0.037`, `2025: +0.035`).
-- **Actionable Signal Ideas:**
-  1. **Symmetric Delivery-Return Interaction:** $s_{i,t} = z(\text{delivery\_pct}_{i,t}) \times r_{i,t}$ (cross-sectionally or sector-neutralized), smoothed with a short EMA (e.g., 3–5 day half-life) to capture the 5-day persistence while slashing daily turnover.
-  2. **Multi-Day Delivery-Weighted Return:** $\sum_{k=0}^{L-1} \gamma^k \, z(\text{delivery\_pct}_{i,t-k}) \cdot r_{i,t-k}$ (directly aligns holding horizon with the 5-day predictive decay).
-  3. **Asymmetric / Regime-Filtered Reversal:** Fade strong moves *only* when `delivery_pct` is below cross-sectional median, avoiding stepping in front of high-delivery institutional trends.
+Every theme lists: the **evidence** (year and venue), what it **means for our data**, the **alphas** it motivates (IDs refer to §5), and our **confidence**.
+
+### Theme A — Short-term reversal: only the *industry-adjusted* version still works
+- **Evidence**
+  - **Blitz, van der Grient & Honarvar (2024, *Journal of Portfolio Management*)**, "Reversing the Trend of Short-Term Reversal": the generic reversal premium has faded. Industry-relative and residual versions beat the generic one on risk-adjusted terms (1985–2022). Stand-alone reversal carries high trading costs; combining it with other short-term factors helps.
+  - **Stosik & Zaremba (2026, *Economics Letters*; SSRN)**, 64 countries: conventional reversal earns ≈ 0. The **industry-adjusted** version earns ≈ 0.53%/month (Sharpe 0.74) and survives trading costs. Industry components mask firm-specific shocks.
+  - **NY Fed Staff Report 513**: standard reversal is hurt by industry momentum; within-industry reversal outperforms. **EFMA 2024** ("Short-Term Return Reversals and Underreaction to Industry Information"): one underreaction friction produces both industry momentum *and* within-industry reversal.
+  - **India**: a Nifty-50 study (Agarwal, SSRN, 2010–2025) finds 1-week reversal **loses money after realistic Indian costs**, and its volatility-regime dependence does not replicate in 2020–25. An informal 45-stock NSE backtest (GitHub) reports raw-reversal net Sharpe ≈ −0.06 at 10 bps.
+- **For `data.csv`:** raw reversal is the natural **pre-declared baseline (B0)**. Sector-residual and vol-scaled reversal (F1) is the literature-endorsed improvement. With only 5 sectors, a *between*-sector momentum bet would be too concentrated, so we stay sector-neutral.
+- **Alphas:** B0, F1. **Confidence:** high that F1 beats B0 gross; low that either survives costs without turnover control.
+
+### Theme B — Overnight vs intraday returns & end-of-day pressure (NEW in v2 — uses the `open` column)
+- **Evidence**
+  - **Lou, Polk & Skouras (2019, *Journal of Financial Economics*)**, "A Tug of War": cross-sectional strategy profits split cleanly into overnight and intraday components, typically of **opposite sign**. Momentum profits accrue overnight. Stocks with high intraday returns subsequently have high intraday but *low overnight* returns. The authors' interpretation is different investor clienteles trading in each session.
+  - **Lou, Polk & Skouras (2024 draft)**, "The Day Destroys the Night, Night Extends the Day": at the aggregate level, past overnight returns negatively forecast intraday returns.
+  - **Baltussen, Da & Soebhag (2024/25; 2nd prize, Quantpedia Awards 2025)**, "End-of-Day Reversal": individual stocks show sharp cross-sectional reversals in the **last 30 minutes** of trading. The effect is mostly positive price pressure on intraday losers, driven by retail attention buying and short-seller risk management at the close.
+- **For `data.csv`:** decompose $1 + r_t = (1 + g_t)(1 + n_t)$ into the overnight gap $g_t$ and the intraday move $n_t$, and test each as its own signal (F2) rather than lumping them into $r_t$. We have no intraday bars, so end-of-day pressure is proxied by the **close-location value** (F3). *That proxy is our own hypothesis — no paper tests CLV directly.*
+- **Alphas:** F2, F3. **Confidence:** medium (F2), speculative (F3).
+
+### Theme C — Volume, delivery & *who* is trading (v1 Theme A, revised and extended)
+- **Evidence**
+  - **Llorente, Michaely, Saar & Wang (2002, *Review of Financial Studies*)**: volume from hedging/liquidity trades → returns **reverse**; volume from informed/speculative trades → returns **continue**. No 2023–25 re-test was found.
+  - **Gervais, Kaniel & Mingelgrin (2001, *Journal of Finance*)**, the high-volume return premium: unusually high volume over a day or week → appreciation over the next month (visibility). Recent confirmation: Warsaw 2002–2023 (*Managerial Economics*, 2025). **Korea 2020–24 (working paper, 2025)**: the *identity* of traders matters — institutions' highest-conviction buying predicts large gains, while retail's predicts ≈ 0 or negative returns.
+  - **Barber, Lee, Liu & Odean (Taiwan day-trading studies)**: an **analogy** for reading low `delivery_pct` as a high share of intraday speculation. They study trader skill, not stock-level predictability.
+  - **NSE `delivery_pct` specifically:** two targeted searches found **no peer-reviewed study**, only practitioner heuristics (e.g. ">50% delivery healthy for large caps, >60% strong institutional interest") and one informal GitHub test (p = 0.13, not significant). v1's "NSE Deliverable Volume Studies (2023–2025)" is therefore re-classified as practitioner lore (§3).
+- **For `data.csv`:** `delivery_pct` is free exchange data, known just before the close.
+  - **(a)** The delivery-conditioned return idea (F4) has strong theory (Llorente) but **no academic test in India** — a genuine research gap, and our most "unique" angle.
+  - **(b)** New: split volume into **delivered quantity** $D = V\delta$ and **speculative quantity** $S = V(1-\delta)$, and test whether only *delivered*-volume shocks carry the high-volume premium (F5).
+- **v1 preliminary numbers** (low-delivery `corr(r_t, r_{t+1..5})` = −0.050; high-delivery = +0.019; interaction 5-day IC = +0.037, t = 6.32, stable across years): **stale until recomputed on cleaned data (D3).**
+- **Alphas:** F4, F5. **Confidence:** medium-high (F4, pending recompute), medium (F5).
+
+### Theme D — News sentiment: the timing illusion and a legitimate use (v1 Theme E part 1, extended)
+- **Evidence**
+  - **Glasserman & Lin (2023/24)** on GPT sentiment and **"Chronologically Consistent LLMs" (arXiv 2502.21206, 2025)**: the dominant bias is timestamp misalignment (the return window must start *after* the text is available). News predictability **declines steeply within ~2 days** — most of the value is priced almost immediately.
+  - **Chan (2003, *Journal of Financial Economics*)**, "Stock price reaction to news and no-news": moves **with** public news **drift** (especially bad news); extreme moves **without** news **reverse**. **Tetlock (NBER)**: 10-day reversals of daily returns are 38% weaker on news days.
+- **For `data.csv`:** the vendor's same-day correlation of `sentiment` with returns (v1: +0.71) is a look-ahead illusion, because the score is published at 07:00 *the next day*. But at the close of *t+1* we legitimately know whether day *t*'s move came with news. That enables:
+  - V2b — fade only *no-news* moves, ride *news* moves;
+  - V2c — use the part of sentiment **not already explained by price** as a post-news-drift signal.
+  
+  This is the fair test of the vendor's claim.
+- **Alphas:** V2a (direct, legal lag — expected ≈ 0), V2b, V2c. **Confidence:** low-medium.
+
+### Theme E — Retail flow (v1 Theme E part 2, revised)
+- **Evidence:** Boehmer, Jones, Zhang & Zhang (2021, *Journal of Finance*) showed that retail order imbalance predicted returns. A **2024 arXiv replication** (2403.17095) finds it no longer predicts weekly returns for large caps, and the long-short strategy is no longer profitable. Other work finds predictability disappearing after 2016. Korea 2025: retail high-conviction buying → ≈ 0 or negative future returns. India: order imbalance (all traders, not retail) predicts short-horizon returns (Finance Research Letters, 2021).
+- **For `data.csv`:** v1 called `retail_flow` "pure noise" (lag-1 autocorrelation 0.000, zero IC). Before concluding, test **both signs**, multiple horizons, and as a conditioner (retail buying on low-delivery days = speculative froth → fade).
+- **Alphas:** V3a (±), V3b. **Confidence:** low (expected noise; the test is for completeness and for the Task 1 verdict).
+
+### Theme F — Alpha decay, vendor due diligence & `analyst_rev` (v1 Theme C, revised)
+- **Evidence**
+  - **McLean & Pontiff (2016, *Journal of Finance*)**: the average published predictor's long-short return shrinks ~58% post-publication.
+  - **"Predicting Factor Decay" (arXiv 2611.03668)**: its online regime detector **does not replicate out of sample**; the 90% CI for break dates spans ~20 years. Statistical break detection on 3 years of data is hopeless.
+  - **Practitioner due-diligence guides (2024–25)**: **backfilled history is the single most common killer of alternative-data backtests**. Vendors' trial histories may be restated or constructed after the fact; only data delivered live is truly point-in-time.
+  - v1 cited "Not All Factors Crowd Equally" — **withdrawn by its author** (§3). Its (withdrawn) message, that crowding signals help risk management more than alpha, should not be relied on.
+- **For `data.csv`:** v1 found `analyst_rev` strong in 2023–24 and negative in 2025 (yearly t+1 ICs +0.034 / +0.048 / −0.012 — *stale, recompute*). There are two competing explanations:
+  - **(a) Decay or crowding** — the alpha was real and got arbitraged away.
+  - **(b) Backfill** — the pre-2025 history was built after the fact, and 2025 is the first genuinely live period.
+  
+  Diagnostics (Stage 2, §6):
+  - Is the break abrupt at a calendar boundary (vendor-process change) or gradual (crowding)?
+  - Do the score's own statistics (lag-1 autocorrelation, dispersion, correlation with *past* returns) change across the break?
+  
+  For trading, a simple, pre-declared causal gate (trailing 60-day IC > 0) replaces heavy ML or regime models.
+- **Alphas:** V1a, V1b. **Confidence:** high that it worked in dev; the *explanation* drives the Task 1 verdict.
+
+### Theme G — Cost-aware portfolio construction (v1 Theme D, corrected)
+- **Evidence**
+  - **Gârleanu & Pedersen (2013, *Journal of Finance*)**: aim in front of the target and trade only *partway* toward it. Slower-decaying signals get more weight. **The closed form assumes quadratic (market-impact) costs.**
+  - **Portfolio choice with proportional costs (arXiv 1207.7330, "A User's Guide")**: with proportional costs the optimal policy is a **no-trade region**, which is wide even for small costs.
+  - **arXiv 2411.07949 (Nov 2024)**: when the trading signal is autocorrelated, it is more effective to remove the autocorrelation and rely on the **no-trade zone alone** — i.e. do not stack smoothing and bands.
+  - **Jensen, Kelly, Malamud & Pedersen**, "Machine Learning and the Implementable Efficient Frontier" (*RFS*, in press per SFI; SSRN rev. 2024): forecast-first strategies often have **negative returns net of costs**. Costs belong in the portfolio objective, and strategies should be judged on net return per unit of risk.
+  - **arXiv 2412.11575**, "Cost-aware Portfolios in a Large Universe of Assets" (title corrected from v1): proportional plus quadratic costs inside mean-variance.
+- **Rules for our engine** (v1's accounting retained; it was correct):
+  1. **Drifted-weight turnover.** At close $t$, yesterday's weights have drifted: $w^{\text{pre}}_{i,t} = w_{i,t-1}(1 + r_{i,t})$ (dollar-book drift; renormalise if the book is held at gross 1). Turnover $\text{TO}_t = \sum_i \lvert w_{i,t} - w^{\text{pre}}_{i,t} \rvert$, cost $= 0.0005 \times \text{TO}_t$. The STK17 exit is charged.
+  2. **Cost-control candidates, tested as alternatives** (D5):
+     - (i) **no-trade band**: keep $w^{\text{pre}}$ unless $\lvert w^{\text{target}} - w^{\text{pre}} \rvert > \tau$ — the primary tool for linear costs;
+     - (ii) **partial rebalancing**: $w_t = (1-\lambda) w^{\text{pre}}_t + \lambda w^{\text{target}}_t$ — the GP heuristic;
+     - (iii) **horizon matching via overlapping tranches** (hold for $h$ days, rebalance $1/h$ of the book daily).
+     
+     After any of these, re-impose dollar and sector neutrality.
+  3. **Internal crossing:** combining signals *before* constructing the portfolio lets opposing trades net out. This is arithmetic, so no citation is needed (v1's Kuliga & Shnurnikov reference is unverified).
+- **Confidence:** high (these are construction mechanics, not alpha claims).
+
+### Theme H — Signal combination & overfitting guardrails (NEW in v2)
+- **Combination evidence:** equal weighting, or fitted weights shrunk toward equal, beats fitted weights when histories are short. A simulation study had equal weight win the true information ratio in 19 of 20 worlds, and in a formulaic-alpha ablation a shrinkage combiner at best tied equal weight. A correlation-aware rule admits a new signal only if its IC exceeds (its correlation with the book) × (the book's IC).
+- **Overfitting evidence:**
+  - Deflated Sharpe Ratio — corrects for selection, number of trials and non-normality (Bailey & López de Prado, *JPM* 2014).
+  - Probability of Backtest Overfitting via CSCV (Bailey, Borwein, López de Prado & Zhu, *J. Computational Finance* 2017).
+  - Factor-zoo t > 3 hurdle (Harvey, Liu & Zhu, *RFS* 2016).
+  - Replication crisis largely *not* present for well-specified factors (Jensen, Kelly & Pedersen, *JF* 2023).
+  - "Null Zoo" simulations: return autocorrelation inflates false positives of naive tests.
+  - **arXiv 2603.20319**: *implementation* risk (backtest-engine bugs) is a separate source of error from statistical overfitting, so the engine itself must be unit-tested.
+- **For `data.csv`:** equal-weight combination (D9), a trial ledger plus deflated Sharpe (D14), a locked holdout (D7), engine unit tests (Stage 5), and parameter-plateau checks instead of peak-picking.
+
+### Theme I — Lower priority / rejected (NEW in v2)
+- **MAX / lottery & idiosyncratic volatility:** confirmed in India ("Lottery factor and stock returns: Evidence from India", ScienceDirect 2024; data to 2021), with conflicting results on whether MAX subsumes the IVOL effect. These are slow monthly-type signals, and with N = 40 and T = 750 we have little power to detect them. **Optional** at most.
+- **Volatility-managed portfolios:** do not outperform OOS for single strategies (Cederburg et al., *JFE* 2020); they work only in a multifactor conditional setting (DeMiguel, Martín-Utrera & Uppal, *JF* 2024). **Rejected** for strategy-level timing; cross-sectional vol scaling inside a signal is fine.
+- **RL/ML weighting** (e.g. PPO, arXiv 2509.01393) and **changepoint models**: **rejected** — far too many parameters for 750 days (D13).
+
+### Theme J — Indian implementation reality (NEW in v2; extends v1 guardrail 4)
+- Shorting cash equities overnight in India requires **SLB** (Securities Lending & Borrowing). The market is shallow, only F&O-eligible stocks qualify, and mutual funds cannot short. SEBI set up a working group to review short selling and SLB in Nov 2025, and reports describe plans to roughly double the eligible list. SLB lending fees rose sharply in 2025-26 (₹697 cr vs ₹425 cr).
+- **Implication:** the short leg would in practice be implemented through **single-stock futures** (basis, roll cost, lot sizes) or SLB (borrow fee, recall risk). Both are costs beyond the 5 bps in the brief, and feed the "would you put real money on it?" answer.
 
 ---
 
-### Theme B: Residual & Volatility-Scaled Short-Term Reversal
-- **Key Literature:**
-  - **Blitz, van der Grient & Honarvar (2024), *Journal of Portfolio Management*** (Robeco Quant Research) — *"Reversing the Trend of Short-Term Reversal"* (building on Blitz et al. 2013 & Da, Liu & Schaumburg 2011).
-  - **Core Findings:**
-    1. Raw short-term reversal (buying past losers, selling past winners) degrades because it inadvertently bets **against** short-term industry/sector momentum and market factors.
-    2. **Sector/industry-neutral residualization** (stripping out the sector mean return $r_{i,t} - \bar{r}_{s(i),t}$) isolates the idiosyncratic liquidity-provision component and substantially improves Sharpe.
-    3. **Volatility scaling** ($-r^{\text{res}}_{i,t} / \hat{\sigma}_{i,t}$) prevents the portfolio from over-allocating to noisy high-volatility names.
-    4. Standalone reversal suffers severe turnover drag; it works best when paired with turnover dampening or blended with orthogonal alphas.
-- **Direct Mapping to `data.csv`:**
-  - Raw `ret_1d` and `ret_5d` have modest negative IC (`-0.014` at `t+1`, `-0.020` at `t+1..5`).
-  - We have exact `sector` groupings (5 sectors × 8 stocks) to test **sector-residual, vol-scaled reversal** over 1d / 3d / 5d windows, and compare pure price reversal against **delivery-filtered reversal** (Theme A + B).
+## 3. Corrections to v1 (audit trail)
+
+| # | v1 statement | Correction | Basis |
+|---|---|---|---|
+| C1 | Theme C cites *"Not All Factors Crowd Equally"* (arXiv/SSRN 2025) | **Withdrawn** by its author (arXiv 2512.11913 v2, 27 Dec 2025). Removed from the evidence base. | arXiv listing |
+| C2 | Theme D cites arXiv 2412.11575 as *"Cost-and-Turnover-Aware Portfolios in a Large Universe of Assets"* | Actual title: **"Cost-aware Portfolios in a Large Universe of Assets"**. | arXiv listing |
+| C3 | Partial rebalancing described as "the closed-form solution to quadratic/proportional trading costs" | GP's closed form is for **quadratic** costs. Under **proportional** costs (our 5 bps) the optimum is a **no-trade region**. | GP 2013; arXiv 1207.7330 |
+| C4 | EMA smoothing + partial rebalancing + deadband proposed together | For autocorrelated signals, a no-trade zone alone is more effective. The three are tested **as alternatives** (D5). | arXiv 2411.07949 |
+| C5 | Preliminary statistics (delivery×return IC +0.037 / t = 6.32; low/high-delivery autocorrelations; raw-reversal ICs −0.014 / −0.020; `analyst_rev` yearly ICs; `sentiment` IC +0.710 same-day / −0.007 at *t+2*; drift +0.11%/day) | Computed before cleaning (STK18 split, STK11 tick, duplicates) → **stale until recomputed** (D3). | §1.2 |
+| C6 | "NSE Deliverable Volume Studies (2023–2025)" presented as literature | No peer-reviewed study found; re-classified as **practitioner heuristics**. The delivery idea rests on Llorente et al. (2002) theory plus our own tests. | Two targeted searches |
+| C7 | `retail_flow` declared "pure noise" | Premature: test both signs, multiple horizons and as a conditioner first (D12). | BJZZ replications; Korea 2025 |
+| C8 | `sentiment` declared "zero tradable alpha" | Correct *as a direct signal* (pending recompute), but misses the news/no-news conditioning and the price-orthogonal residual channels (D10). | Chan 2003; Tetlock |
+| C9 | `analyst_rev` 2025 break attributed to crowding/regime shift only | **Backfill** is an equally plausible explanation and must be tested (D11). | Alt-data due-diligence literature |
+| C10 | Rolling-IC weighting "e.g. 60d–120d lookback, tested for sensitivity across nearby windows" | Window **fixed a priori at 60 days** (gate, not weight). 40/120 are reported as sensitivity only, never selected. | Anti-overfitting (D13, D14) |
+| C11 | Unverified references (not found or not checked in the 2026-11-27 search): *"AI-Driven Alpha Decay…"* (arXiv 2026); Kuliga & Shnurnikov (arXiv 2412.03305); Lee (Dec 2025) *"Return-Decay Residuals and Tail-Risk Forecasting"*; Du et al. (2025/26) *"ML Enhanced Multi-Factor… Bias Correction"*; *"Downside Risk Reduction Using Regime-Switching Signals"* (2024); *"On the Effect of Alpha Decay and Transaction Costs on the Multi-period Optimal Trading Strategy"* (Feb 2025) | **Do not cite in the write-up until verified.** | §9 |
 
 ---
 
-### Theme C: Alpha Decay, Crowding & Causal Regime-Adaptive Weighting
-- **Key Literature:**
-  - *"Not All Factors Crowd Equally: Modeling, Measuring, and Trading on Alpha Decay"* (arXiv/SSRN, 2025).
-  - *"AI-Driven Alpha Decay: Algorithmic Homogenization, Reflexive Signal Erosion, and the Paradox of Intelligent Markets"* (arXiv, 2026).
-  - *"Downside Risk Reduction Using Regime-Switching Signals"* (arXiv, 2024) & *"Return-Decay Residuals and Tail-Risk Forecasting"* (Lee, arXiv Dec 2025).
-  - *"Adaptive Alpha Weighting with PPO"* (Chen, arXiv:2509.01393, 2025/2026) & *"Machine Learning Enhanced Multi-Factor Quantitative Trading with Bias Correction"* (Du et al., arXiv 2025/2026).
-- **Core Findings:**
-  1. Signals based on consensus sell-side data (like **analyst forecast revisions**) exhibit strong slow-moving drift (`lag-1 autocorr ≈ 0.895`) when under-exploited, but undergo **abrupt structural decay** once crowded or regime-shifted.
-  2. Static full-sample factor weights suffer severe drawdowns after a structural break.
-  3. **Causal rolling performance weighting** (using strictly past rolling IC or Sharpe, floored at zero so negative-IC signals receive zero weight) adapts to decay without look-ahead bias — *provided* lookback windows are few and validated against overfitting (as Lee 2025 warns about validation-selected artifacts).
-- **Direct Mapping to `data.csv`:**
-  - `analyst_rev` shows a textbook structural break:
-    - **2023:** `t+1` IC `= +0.034` ($t = +3.59$), positive in 12/12 months.
-    - **2024:** `t+1` IC `= +0.048` ($t = +4.82$), positive in 10/12 months.
-    - **2025:** `t+1` IC `= -0.012` ($t = -1.15$), negative in 8/11 months.
-  - Because `T = 750` is short, heavy ML/RL (like PPO) would massively overfit here. Instead, the disciplined institutional translation is a **simple, transparent, strictly causal rolling-IC / rolling-IR weighter** (e.g., 60d–120d lookback, $\max(0, \overline{\text{IC}}_k)$) tested for sensitivity across nearby windows!
+## 4. Notation (used in §5)
+
+- $O_{i,t}, H_{i,t}, L_{i,t}, C_{i,t}$: split-adjusted, cleaned prices; $V_{i,t}$: split-adjusted volume; $\delta_{i,t}$ = `delivery_pct`/100.
+- $r_{i,t} = C_{i,t}/C_{i,t-1} - 1$ (close-to-close); $g_{i,t} = O_{i,t}/C_{i,t-1} - 1$ (overnight gap); $n_{i,t} = C_{i,t}/O_{i,t} - 1$ (intraday move).
+- **Sector residual:** $\tilde x_{i,t} = x_{i,t} - \frac{1}{\lvert s(i) \rvert}\sum_{j \in s(i)} x_{j,t}$.
+- $\hat\sigma_{i,t}$: 20-day close-to-close volatility (Parkinson range volatility as a robustness check).
+- $z_{cs}(\cdot)$: cross-sectional z-score on date $t$, winsorised at ±3. $z_{ts}(\cdot)$: own-history z-score versus the trailing 20 days $t-20 \dots t-1$.
+- **Timing:** a signal stamped $t$ uses only information available at close $t$; the position is set at close $t$ and earns $r_{i,t+1}$. `sentiment` for day $t$ is first usable at close $t+1$.
 
 ---
 
-### Theme D: Cost-Aware Portfolio Construction, No-Trade Buffers & Internal Trade Crossing
-- **Key Literature:**
-  - *"Cost-and-Turnover-Aware Portfolios in a Large Universe of Assets"* (arXiv:2412.11575, Dec 2024) — integrates proportional & quadratic transaction costs directly into portfolio selection rather than post-hoc clipping.
-  - *"Optimal Two-Parameter Portfolio Management Strategy with Transaction Costs"* (arXiv:2411.07949, Nov 2024) & *"On the Effect of Alpha Decay and Transaction Costs on the Multi-period Optimal Trading Strategy"* (arXiv, Feb 2025) — formalizes **no-trade zones (hysteresis)** and optimal trading speed matched to alpha half-life.
-  - Kuliga & Shnurnikov (2024), *"Turnover of Investment Portfolio via Covariance Matrix of Returns"* (arXiv:2412.03305) — quantifies how combining uncorrelated alpha streams causes opposing trades to **cross internally**, reducing net turnover below the weighted sum of standalone turnovers.
-- **Direct Mathematical Rules for Our Backtest Engine:**
-  1. **Exact Drifted-Weight Turnover Accounting:**
-     At close of day $t$, yesterday's weights $w_{i,t-1}$ have drifted due to day $t$'s return $r_{i,t}$:
-     $$w_{i,t}^{\text{pre}} = \frac{w_{i,t-1}(1 + r_{i,t})}{1 + \sum_j w_{j,t-1} r_{j,t}} \quad \text{(or uncompounded dollar-book drift } w_{i,t-1}(1 + r_{i,t}) \text{)}$$
-     Daily two-sided rupee turnover per rupee of gross book is:
-     $$\text{TO}_t = \sum_{i=1}^{N} \left| w_{i,t} - w_{i,t}^{\text{pre}} \right|, \qquad \text{Cost}_t = 0.0005 \times \text{TO}_t$$
-     *(When `STK17` delists after `2025-01-23`, its weight transitions to `0`, properly incurring exit cost.)*
-  2. **Turnover Control Mechanisms (to test cleanly without overfitting):**
-     - **Signal EMA Smoothing:** Smooth fast signals before ranking/z-scoring ($s^{\text{ema}}_{i,t} = \alpha s_{i,t} + (1-\alpha) s^{\text{ema}}_{i,t-1}$), matching the signal's predictive horizon (~3–5 days for delivery-return).
-     - **Partial Rebalancing (Exponential Weight Blending):** Move only fraction $\lambda \in (0, 1]$ toward the daily target weights each close:
-       $$w_{i,t} = (1 - \lambda) w_{i,t}^{\text{pre}} + \lambda w_{i,t}^{\text{target}}$$
-       (re-centered to stay strictly dollar- and sector-neutral). This is the closed-form solution to quadratic/proportional trading costs in Gârleanu–Pedersen style dynamic trading.
-     - **No-Trade Buffer (Deadband):** Hold $w_{i,t} = w_{i,t}^{\text{pre}}$ whenever $|w_{i,t}^{\text{target}} - w_{i,t}^{\text{pre}}| < \tau$, executing trades only when signal conviction exceeds the 5 bps hurdle.
-  3. **Internal Trade Crossing:** Combining a slow signal (`analyst_rev`, autocorr `0.895`) with a medium-speed microstructure signal (`delivery_pct × return`) allows offsetting trades to net out before touching the market.
+## 5. Alpha Library — Pre-registered Hypotheses
+
+Each alpha has **one economic hypothesis**, **parameters fixed in advance**, and a **falsification criterion**. Variants are listed explicitly; each one counts as a trial in the ledger (D14).
+
+### Baseline
+- **B0 — Raw 1-day reversal.** $s_{i,t} = -r_{i,t}$. No parameters.
+  - *Hypothesis:* liquidity-provision reversal.
+  - *Prior:* weakly positive gross, negative net (Theme A, India evidence).
+  - *Role:* **pre-declared baseline** (D6).
+
+### Free exchange data (OHLCV + delivery)
+- **F1 — Sector-residual, vol-scaled reversal.** $s_{i,t} = -\tilde r^{(k)}_{i,t} / \hat\sigma_{i,t}$, where $\tilde r^{(k)}$ is the $k$-day sector-residual return; $k \in \{1, 5\}$ (2 variants).
+  - *Hypothesis:* removing sector moves isolates the idiosyncratic liquidity shock (Blitz 2024; Stosik & Zaremba 2026).
+  - *Falsified if:* dev gross IC is not above B0.
+- **F2 — Overnight vs intraday legs.**
+  - F2a: $s = -\tilde n_{i,t}$ (fade the intraday move).
+  - F2b: $s = -\tilde g_{i,t}$ (fade the overnight gap).
+  - The sign of each leg is tested two-sided, so this counts as 4 trials.
+  - *Hypothesis:* the two legs come from different clienteles with different (possibly opposite) predictive signs, and lumping them in $r_t$ dilutes both (Lou, Polk & Skouras 2019).
+  - *Falsified if:* neither leg beats B0's IC, or the two legs carry the same sign and size of IC (the split adds no information).
+- **F3 — Close-location (end-of-day pressure).** $\text{CLV}_{i,t} = (2C - H - L)/(H - L)$; $s = -\widetilde{\text{CLV}}_{i,t}$.
+  - *Hypothesis:* closing near the high marks end-of-day buying pressure that reverses (the Baltussen–Da–Soebhag mechanism, proxied).
+  - *Falsified if:* IC ≈ 0, or the residual IC after regressing out F2a is ≈ 0 (CLV is just the intraday move in disguise).
+- **F4 — Delivery-conditioned return.**
+  - F4a (cross-sectional): $s = z_{cs}(\delta_{i,t}) \cdot \tilde r_{i,t}/\hat\sigma_{i,t}$.
+  - F4b (own-history): $s = z_{ts}(\delta_{i,t}) \cdot \tilde r_{i,t}/\hat\sigma_{i,t}$.
+  - *Hypothesis:* low-delivery (speculative/hedging) moves reverse; high-delivery (conviction) moves continue (Llorente et al. 2002). F4b measures *abnormal* conviction relative to the stock's own norm, since structural delivery levels differ by stock.
+  - *Falsified if:* the residual IC after regressing out F1 is ≈ 0 (it is reversal in disguise).
+- **F5 — Abnormal delivered vs speculative volume.** $D_{i,t} = V_{i,t}\delta_{i,t}$ and $S_{i,t} = V_{i,t}(1-\delta_{i,t})$; shocks $u^D_{i,t} = \ln D_{i,t} - \overline{\ln D}_{i,t-20..t-1}$, and likewise $u^S$.
+  - F5a: $s = z_{cs}(u^D_{i,t})$ (the visibility/conviction premium).
+  - F5b: $s = z_{cs}(u^D_{i,t}) \cdot \operatorname{sign}(\tilde r_{i,t})$ (directional).
+  - Control (a diagnostic, not a candidate): the same signals built from $u^S$.
+  - *Hypothesis:* only conviction (delivered) volume carries the high-volume premium (Gervais et al. 2001; Korea 2025).
+  - *Falsified if:* $u^S$ predicts as well as $u^D$, in which case the delivery split adds nothing beyond raw volume.
+
+### Vendor columns
+- **V1 — Analyst revision.**
+  - V1a: $s = z_{cs}(\widetilde{\text{analyst\_rev}}_{i,t})$ (sector-neutral level).
+  - V1b: V1a × $\mathbb{1}[\overline{\text{IC}}_{t,60} > 0]$, where $\overline{\text{IC}}_{t,60}$ is the mean daily rank-IC of the V1a signal at $d-1$ versus the return at $d$, over $d = t-59 \dots t$ (fully known at close $t$). The window is fixed at 60.
+  - *Hypothesis:* revision drift (slow information diffusion).
+  - *Task 1 question:* decay versus backfill (Theme F).
+- **V2 — Sentiment (always at its legal lag).**
+  - V2a: $s_{i,t+1} = z_{cs}(\text{sent}_{i,t})$ — expected ≈ 0; this confirms the timing illusion.
+  - V2b: $s_{i,t+1} = \tilde r_{i,t} \cdot \big(\text{rank}_{cs}(\lvert\text{sent}_{i,t}\rvert) - \tfrac12\big)$ — ride news-driven moves, fade no-news moves (Chan 2003). **Control:** the same-timing lagged reversal $-\tilde r_{i,t}$ held from $t+1$. The vendor's incremental value is V2b minus the control.
+  - V2c: $s_{i,t+1} = z_{cs}(e_{i,t})$, where $e_{i,t}$ is the residual of a daily cross-sectional regression of $\text{sent}_{i,t}$ on $r_{i,t}$ and $r_{i,t+1}$ (both known at close $t+1$). The hypothesis is that news content not yet in prices predicts post-news drift.
+  - *Falsified if:* V2b does not beat its control and V2c IC ≈ 0.
+- **V3 — Retail flow.**
+  - V3a: $s = \pm z_{cs}(\text{retail\_flow}_{i,t})$ (two-sided, 2 trials).
+  - V3b: $s = -z_{cs}(\text{retail\_flow}_{i,t}) \cdot \mathbb{1}[\delta_{i,t} < \text{median}_{cs}]$ — fade retail buying on speculative, low-delivery days.
+  - *Falsified if:* absolute IC stays within the shuffled-signal noise band at all horizons.
+
+**Trial count (pre-registered):** B0 1 + F1 2 + F2 4 + F3 1 + F4 2 + F5 2 + V1 2 + V2 3 + V3 3 = **20**. All later optimisation trials are added to the ledger.
+
+**Why these are "unique":**
+1. F4 and F5 exploit NSE-specific delivery data with no published academic test.
+2. F2 and F3 apply overnight/intraday decomposition, rarely applied to Indian large caps.
+3. V2b and V2c extract vendor value only through point-in-time-legal channels.
+4. The uniqueness gate (G3/G4, §6) guarantees admitted alphas are not reversal in disguise.
 
 ---
 
-### Theme E: News Sentiment Execution Gap & Retail Flow Attenuation
-- **Key Literature:**
-  - Boehmer, Jones, Zhang & Zhang (*Journal of Finance*, *"Tracking Retail Investor Activity"*) and 2023–2026 empirical updates (*"Retail Trading and Stock Return Predictability"*) showing post-2020 retail order imbalance predictability has largely attenuated into noise.
-  - Recent news-sentiment microstructure studies showing strong **contemporaneous** correlation between daily textual sentiment and intraday price moves, with rapid dissipation once publication lags are enforced.
-- **Direct Mapping to `data.csv`:**
-  - `sentiment` has `+0.710` IC with **same-day** return (`t+0`), confirming it largely echoes day $t$'s intraday move; because it is released at `07:00` on `t+1` and we can only trade at closing prices, its earliest legal return (`t+2`) has IC `= -0.007` ($t = -1.20$) — zero tradable alpha.
-  - `retail_flow` behaves as i.i.d. white noise (`lag-1 autocorr = 0.000`, zero IC across horizons `t+1..20`, zero interaction edge).
-  - **Commercial implication for Task 1:** Do **not** pay for `sentiment` (look-ahead illusion) or `retail_flow` (pure noise). Scrutinize `analyst_rev` carefully: real alpha in 2023–2024, dead in 2025 → do not pay full price without investigating the 2025 breakdown (or request live/recent audit).
+## 6. Project Pipeline (proposed)
+
+```
+Stage 0  Ingest & clean ─► Stage 1  Point-in-time layer ─► Stage 2  Signal audit (Task 1)
+Stage 3  Alpha library (§5) ─► Stage 4  Standard construction ─► Stage 5  Backtest engine (unit-tested)
+Stage 6  Dev tournament + uniqueness gates ─► Stage 7  Optimise top-3 only
+Stage 8  Locked 2025 holdout + robustness ─► Stage 9  Verdict & deliverables
+```
+
+**Stage 0 — Ingest & clean.** Apply §1.2 rules Q1–Q5 using *generic detectors* (not hard-coded dates), and print a cleaning report of what changed. Output: date × ticker matrices for every field.
+
+**Stage 1 — Point-in-time layer.**
+- Availability table: all columns are lag 0 at close $t$, except `sentiment`, which is lag 1.
+- Target: $r_{t+1}$, plus $r_{t+1..t+h}$ for diagnostics.
+- **Leakage tests:**
+  - (a) a perfect-foresight signal ($s = r_{t+1}$) must give an absurd Sharpe, proving the engine is wired correctly;
+  - (b) every feature's *same-day* IC is printed next to its legal-lag IC, exposing timing illusions;
+  - (c) a shuffled-cross-section null (≥ 200 permutations) gives the empirical noise band for IC and Sharpe.
+
+**Stage 2 — Signal audit (the Task 1 evidence).**
+- For each raw column and derived feature:
+  - rank-IC at horizons $h \in \{0, 1, 2, 5, 10, 20\}$ with Newey–West t-stats;
+  - IC by year and by sector;
+  - lag-1 autocorrelation (a proxy for turnover);
+  - IC decay curve → half-life → natural holding horizon $h^*$;
+  - quintile spreads (8 stocks per quintile).
+- **Vendor scorecard:** standalone IC; *incremental* IC over the free-data alphas (cross-sectionally residualise the vendor signal on F-signals); stability by year; break-even cost.
+- **Backfill tests for `analyst_rev`:** abrupt versus gradual break (monthly IC); pre-2025 vs 2025 lag-1 autocorrelation, dispersion and correlation with *past* 5- and 20-day returns.
+- **Output:** a "pay / don't pay / pay only with conditions" table per vendor column.
+
+**Stage 3 — Alpha library.** Compute all 20 pre-registered variants (§5) over the full sample. Only dev-period results are looked at until Stage 8.
+
+**Stage 4 — Standard construction (identical for every alpha, for a fair tournament).**
+- Signal → winsorise ±3 → **sector-neutral** z-score → $w_{i,t} = z_{i,t} / \sum_j \lvert z_{j,t} \rvert$, which is dollar-neutral and sector-neutral with gross exposure 1.
+- Each alpha is held at its dev-estimated natural horizon $h^* \in \{1, 3, 5, 10\}$ via overlapping $1/h^*$ tranches. This is fair to slow signals without per-alpha tuning.
+
+**Stage 5 — Backtest engine.**
+- Mechanics: drifted weights, turnover, 5 bps cost, STK17 delisting exit (Theme G accounting).
+- **Metrics:**
+  - annualised gross and net Sharpe;
+  - mean daily turnover $\sum \lvert \Delta w \rvert$, defined explicitly in the write-up;
+  - annualised return and volatility, max drawdown, hit rate;
+  - yearly table;
+  - **break-even cost** = mean gross daily return / mean daily turnover × 10⁴ bps;
+  - block-bootstrap Sharpe CI.
+- **Unit tests:** the perfect-foresight test; a random signal gives Sharpe ≈ 0; constant weights generate only drift turnover; costs scale linearly with the bps input; the delisting exit is charged once.
+
+**Stage 6 — Dev tournament (2023–24 only) + uniqueness gates.**
+- Rank by dev **net** Sharpe under Stage 4 construction. Admit the top **K = 3** that pass all gates:
+  - **G1** — beats B0 net Sharpe;
+  - **G2** — positive IC in *both* 2023 and 2024;
+  - **G3** (uniqueness) — the residual IC after cross-sectionally regressing out B0/F1 and the already-admitted alphas has t > 2;
+  - **G4** — signal correlation with admitted alphas < 0.5.
+- Every run is logged to `research/trial_ledger.csv`.
+
+**Stage 7 — Optimise the top-3 only (dev).**
+- **7a, cost control per alpha:** compare the no-trade band ($\tau$, 3-point grid), partial rebalancing ($\lambda \in \{1, 0.5, 0.25\}$) and horizon tranches — as alternatives, not stacked. Choose the **simplest option on a plateau** (neighbours within ~10% of the best), not the peak.
+- **7b, combination:** equal-weight the standardised admitted signals (the default), versus IC weights shrunk 50% toward equal. Combine at signal level so trades cross internally, then apply the chosen cost control to the combined book.
+- **7c, vendor gate:** V1b's causal gate if V1 is admitted.
+- All configurations go into the ledger.
+
+**Stage 8 — Locked holdout (2025, run once) + robustness.**
+- Holdout net and gross Sharpe, turnover, drawdown, compared with B0 on the same window.
+- Cost sensitivity at 0 / 5 / 10 / 20 bps; break-even cost.
+- Parameter-neighbour table; drop-one-sector; excluding STK17.
+- Block-bootstrap Sharpe CI; **deflated Sharpe** with N = the ledger's trial count.
+
+**Stage 9 — Verdict & deliverables.**
+- **"Real money?" checklist:**
+  - holdout Sharpe CI excludes 0;
+  - break-even cost > 2× the assumed 5 bps;
+  - the short leg is implementable (SLB or single-stock futures, Theme J);
+  - capacity;
+  - decay risk;
+  - the synthetic/vendor-data caveat.
+- **Deliverables:**
+  - `writeup.pdf` — ≤ 2 pages, conclusions first, one cumulative-return chart (gross and net, B0 overlay, holdout shaded);
+  - `code.py` — Stages 0–8 condensed, runs top to bottom on `data.csv`;
+  - `ai_log.pdf` — ≤ ½ page.
+
+**Proposed repository layout**
+```
+Assignment_Brief.pdf, data.csv
+docs/research_notes.md          ← this file (decisions, evidence, pre-registration)
+research/                       ← exploratory scripts + trial_ledger.csv (not submitted)
+submission/<Full_Name>/         ← code.py, writeup.pdf, ai_log.pdf
+```
 
 ---
 
-## 3. Multi-Alpha Candidate Blueprint (Sections 3 & 4 Testing Plan)
+## 7. Anti-Overfitting & Research Guardrails (updated from v1 §4)
 
-All candidates will be standardized identically (winsorized cross-sectional z-score or rank, **dollar-neutral** $\sum w_i = 0$, gross exposure $\sum |w_i| = 1.0$, **sector-neutral** within the 5 sectors) and evaluated on the exact same metrics: **Gross Sharpe, Net Sharpe (at 5 bps), Daily Turnover, Max Drawdown, and Sub-Period Breakdown (2023 / 2024 / 2025)**.
-
-| ID | Strategy / Alpha Name | Core Signal Formula | Data Used | Turnover Control | Key Hypothesis Tested |
-|---|---|---|---|---|---|
-| **A1** | **Analyst Revision Drift** | Sector-neutral $z(\text{analyst\_rev}_{i,t})$ | Vendor (`analyst_rev`) | Naturally low (AC `0.895`); test light smoothing | Strong 2023–24 net Sharpe vs. 2025 regime breakdown. |
-| **A2** | **Delivery-Conditioned Flow** | $\text{EMA}_h\big(z(\text{deliv}_{i,t}) \times r^{\text{res}}_{i,t}\big)$ | **Free exchange data only** (`OHLCV` + `delivery_pct`) | EMA horizon $h \in \{3, 5\}$ + partial rebalance $\lambda$ | Llorente/NSE alpha: does free data deliver steady net Sharpe across **all 3 years**? |
-| **A3** | **Sector-Residual Vol-Scaled Reversal** | $-\text{ret}^{\text{res}}_{i,t,k} / \hat{\sigma}_{i,t,20}$ (plus low-delivery filter variant) | **Free exchange data only** | Multi-day window ($k=5$) + partial rebalance / deadband | Blitz (*JPM* 2024) test: can pure price reversal survive 5 bps costs? |
-| **A4** | **Static Multi-Alpha Blend + Cost Control** | $w^{\text{blend}} = \alpha_1 z(\text{A1}) + \alpha_2 z(\text{A2}) + \alpha_3 z(\text{A3})$ | Vendor + Free | Internal trade crossing + partial rebalance $\lambda$ / deadband $\tau$ | Does orthogonal blending slash turnover and boost full-sample net Sharpe? |
-| **A5** | **Causal Adaptive / Decay-Aware Blend** | Rolling trailing $W$-day IC weights $\propto \max(0, \overline{\text{IC}}_{k, [t-W, t-1]})$ applied to A1 & A2 | Vendor + Free | Strictly causal weights + partial rebalance $\lambda$ | Can causal decay detection protect 2025 OOS P&L without overfitting? |
+1. **No look-ahead:** every transformation (z-scores, vol, EMA, rolling IC, sentiment residuals) uses information ≤ close $t$. `sentiment` is used only from close $t+1$. Leakage tests run automatically (Stage 1).
+2. **Pre-registration:** hypotheses, parameters and falsification criteria are fixed in §5 *before* backtesting. Any new idea gets a new ID and a dated entry in §0.
+3. **Low degrees of freedom:** no ML/RL black boxes, no exhaustive grids. Parameters come from the literature or from the dev IC-decay curve, and are checked for a plateau rather than a spike.
+4. **Locked holdout + ledger:** 2025 is touched once. Every trial is logged, and a deflated Sharpe is reported for the final choice.
+5. **Engine correctness is tested separately** from statistical significance (arXiv 2603.20319).
+6. **Honest "real money" criteria:** 40-stock breadth; vendor decay or backfill; SLB/futures shorting costs and recall risk beyond 5 bps; synthetic-data caveats.
 
 ---
 
-## 4. Anti-Overfitting & Institutional Research Guardrails
+## 8. Open Decisions
 
-1. **No look-ahead bias:** Every transformation (z-scores, volatility, EMA, rolling IC weights) uses strictly $\le t$ information; `sentiment` shifted cleanly to its `t+1` close availability.
-2. **Low degrees of freedom:** With only $T = 750$ days and $N = 40$ stocks, avoid ML black boxes or exhaustive grid search. Fix theoretically sensible parameters (e.g., 5-day horizon matching the empirical IC profile) and verify stability across neighbor values (flat parameter plateau, not a lucky spike).
-3. **Transparent comparison:** Report **all** tested candidate families honestly in the code logs so the selection of our single best strategy for Task 2 is auditable, reproducible, and interview-proof.
-4. **Honest "Real Money" criteria:** Even if a strategy achieves a solid net Sharpe in backtest, judge live deployability against real Indian market constraints: 40-stock breadth, 2025 decay in `analyst_rev`, equity shorting/SLB borrow fees & recall risk (beyond 5 bps brokerage/impact), and synthetic-data caveats.
+| ID | Question | Proposal | Status |
+|---|---|---|---|
+| O1 | Baseline definition | Pre-declared B0 (raw 1-day reversal) — D6 | Awaiting confirmation |
+| O2 | Holdout design | 2025 locked holdout, run once — D7 | Awaiting confirmation |
+| O3 | Scope | All 20 variants; F3 and V3 can be cut if time is short | Awaiting confirmation |
+| O4 | Tournament ranking metric | Dev net Sharpe at the natural horizon $h^*$ (Stage 4) | Awaiting confirmation |
+
+---
+
+## 9. References
+
+### Verified in the 2026-11-27 literature search
+- Blitz, van der Grient & Honarvar — Reversing the Trend of Short-Term Reversal, *JPM* 2024: https://www.pm-research.com/content/iijpracapp/early/2025/02/04/pa2025pa647
+- Stosik & Zaremba — Short-term reversal persists globally—if properly measured (2026): https://www.sciencedirect.com/science/article/pii/S0165176526003095 · https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6630998
+- NY Fed SR 513 — Decomposing Short-Term Return Reversal: https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr513.pdf
+- EFMA 2024 — Short-Term Return Reversals and Underreaction to Industry Information: http://www.efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2024-Lisbon/papers/underreaction_STReversal.pdf
+- Agarwal — Momentum vs Mean-Reversion Across Volatility Regimes, Nifty 50 2010–2025 (SSRN): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7704338
+- Informal NSE reversal/momentum backtest (GitHub, low weight): https://github.com/abhinav77071/nse-reversal-momentum
+- Lou, Polk & Skouras — A Tug of War, *JFE* 2019: https://www.sciencedirect.com/science/article/abs/pii/S0304405X19300650
+- Lou, Polk & Skouras — The Day Destroys the Night (2024 draft): https://personal.lse.ac.uk/polk/research/LPS_ClientelePerspectiveOnEquityPremium_20240717.pdf
+- Baltussen, Da & Soebhag — End-of-Day Reversal: https://www3.nd.edu/~zda/EOD.pdf · Quantpedia Awards 2025: https://www.eur.nl/en/ese/news/end-day-reversal-pattern-second-place-quantpedia-awards-2025
+- Llorente, Michaely, Saar & Wang — Dynamic Volume-Return Relation, *RFS* 2002: https://web.mit.edu/~wangj/www/pap/LlorenteMichaelySaarWang02.pdf
+- Gervais, Kaniel & Mingelgrin — The High-Volume Return Premium: https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2014/04/9901.pdf
+- High-volume return premium, Warsaw 2025: https://journals.agh.edu.pl/manage/article/download/7831/3300/37077
+- Korea investor identity vs intensity (working paper, 2025): https://www.researchgate.net/publication/398766180_Sources_and_Nonlinearity_of_High_Volume_Return_Premium_An_Empirical_Study_on_the_Differential_Effects_of_Investor_Identity_versus_Trading_Intensity_2020-2024
+- Barber, Lee, Liu & Odean — The Cross-Section of Speculator Skill: https://escholarship.org/uc/item/7k75v0qx
+- Delivery-volume GitHub test (informal): https://github.com/prathmeshgupta/nse-delivery-volume-dynamics · practitioner guide: https://spikedesk.com/blog/delivery-percentage-guide
+- Glasserman & Lin — Look-Ahead Bias in GPT Sentiment: https://arxiv.org/pdf/2309.17322
+- Chronologically Consistent LLMs (2025): https://arxiv.org/html/2502.21206
+- Chan — Stock price reaction to news and no-news, *JFE* 2003: https://econpapers.repec.org/RePEc:eee:jfinec:v:70:y:2003:i:2:p:223-260
+- Tetlock — news vs non-news days (NBER): https://projects.nber.org/confer/2009/MMf09/Tetlock.pdf
+- Revisiting Boehmer et al. (2021), arXiv 2024: https://arxiv.org/html/2403.17095v1
+- Retail Trading and the Disappearance of Stock Return Predictability: https://www.eief.it/eief/images/Moneta.pdf
+- Order imbalance in India, *FRL* 2021: https://www.sciencedirect.com/science/article/abs/pii/S1544612320316779
+- McLean & Pontiff — Does Academic Research Destroy Stock Return Predictability?, *JF* 2016: https://gwern.net/doc/economics/2016-mclean.pdf
+- Predicting Factor Decay (arXiv 2611.03668): https://arxiv.org/html/2611.03668
+- *Withdrawn:* Not All Factors Crowd Equally (arXiv 2512.11913): https://arxiv.org/abs/2512.11913v2
+- Alternative-data due diligence (practitioner): https://precisionfederal.com/insights/evaluating-alternative-data · https://www.institutionalinvestor.com/article/2bw307dz431tofhcblvy8/innovation/unlocking-alpha-with-alt-data
+- Lottery factor and stock returns: Evidence from India (2024): https://www.sciencedirect.com/science/article/pii/S2214845024000267
+- Volatility-managed portfolios critique: https://alphaarchitect.com/does-portfolio-timing-based-on-volatility-signals-outperform-buy-and-hold/ · DeMiguel et al., *JF* 2024: https://econpapers.repec.org/RePEc:bla:jfinan:v:79:y:2024:i:6:p:3859-3891
+- Gârleanu & Pedersen — Dynamic Trading with Predictable Returns and Transaction Costs: https://www.nber.org/papers/w15205
+- Portfolio Choice with Transaction Costs: a User's Guide: https://arxiv.org/pdf/1207.7330
+- Optimal Two-Parameter Portfolio Management Strategy with Transaction Costs (arXiv 2411.07949): https://arxiv.org/pdf/2411.07949
+- Cost-aware Portfolios in a Large Universe of Assets (arXiv 2412.11575): https://arxiv.org/abs/2412.11575
+- FR-LUX (arXiv 2510.02986): https://arxiv.org/pdf/2510.02986
+- Jensen, Kelly, Malamud & Pedersen — Machine Learning and the Implementable Efficient Frontier: https://papers.ssrn.com/abstract=4187217
+- Signal combination (practitioner): https://quantmemo.com/concepts/signal-combination-methods · https://riskhub.org/blogs/combining-alpha-signals-with-risk-models
+- Adaptive Alpha Weighting with PPO (arXiv 2509.01393; considered and rejected): https://arxiv.org/pdf/2509.01393
+- Null Zoo (GitHub): https://github.com/arhancanli/null-zoo
+- Implementation Risk in Portfolio Backtesting (arXiv 2603.20319): https://arxiv.org/pdf/2603.20319
+- SEBI short-selling/SLB review: https://www.business-standard.com/markets/news/sebi-to-review-short-selling-slb-frameworks-tuhin-kanta-pandey-125110700679_1.html · SLB market depth: https://www.securitiesfinancetimes.com/countryfocus/country.php?country_id=191
+
+### Cited from standard knowledge (not re-fetched in this search)
+- Bailey & López de Prado (2014), The Deflated Sharpe Ratio, *JPM* 40(5).
+- Bailey, Borwein, López de Prado & Zhu (2017), The Probability of Backtest Overfitting, *J. Computational Finance* 20(4).
+- Harvey, Liu & Zhu (2016), …and the Cross-Section of Expected Returns, *RFS* 29(1).
+- Jensen, Kelly & Pedersen (2023), Is There a Replication Crisis in Finance?, *JF* 78(5).
+- Cederburg, O'Doherty, Wang & Yan (2020), On the Performance of Volatility-Managed Portfolios, *JFE*.
+- Boehmer, Jones, Zhang & Zhang (2021), Tracking Retail Investor Activity, *JF*.
+
+### Unverified — do not cite until checked (see C11)
+- *AI-Driven Alpha Decay: Algorithmic Homogenization, Reflexive Signal Erosion…* (arXiv 2026)
+- Kuliga & Shnurnikov (2024), *Turnover of Investment Portfolio via Covariance Matrix of Returns* (arXiv 2412.03305)
+- Lee (Dec 2025), *Return-Decay Residuals and Tail-Risk Forecasting*
+- Du et al. (2025/26), *Machine Learning Enhanced Multi-Factor Quantitative Trading with Bias Correction*
+- *Downside Risk Reduction Using Regime-Switching Signals* (arXiv 2024)
+- *On the Effect of Alpha Decay and Transaction Costs on the Multi-period Optimal Trading Strategy* (arXiv, Feb 2025)
