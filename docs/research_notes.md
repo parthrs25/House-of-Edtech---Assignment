@@ -17,8 +17,8 @@
 | D3 | 2026-11-27 | All preliminary statistics in v1 (ICs, correlations, drift) are marked **stale — recompute after cleaning**. | The STK18 split day is a −50% "move" on 26% delivery — exactly the low-delivery bucket the delivery×return idea relies on. | Pending recompute |
 | D4 | 2026-11-27 | Citation fixes: withdrawn paper removed, wrong title corrected, unverified references flagged (§3, §9). | Every citation in the write-up must survive interview scrutiny. | Done |
 | D5 | 2026-11-27 | Cost-control theory corrected: proportional costs (our 5 bps) → **no-trade band** is the theoretically matched tool. Partial rebalancing (Gârleanu–Pedersen) is the *quadratic*-cost solution and is kept only as a comparator. Smoothing, bands and partial rebalancing are tested as **alternatives, not stacked**. | Classic proportional-cost theory; GP (2013) assumptions; arXiv 2411.07949. | Adopted |
-| D6 | 2026-11-27 | Baseline = **pre-declared** raw 1-day reversal (B0), instead of "the worst performer, chosen after the run". | Picking the worst alpha ex post inflates every relative improvement. Literature predicts B0 fails net of Indian costs, so it is a natural weak baseline anyway. | Proposed — awaiting confirmation |
-| D7 | 2026-11-27 | Development window 2023-01-02 → 2024-12-31; **locked holdout** 2025-01-01 → 2025-11-14, run exactly once. | All selection on dev only; holdout exposes decay honestly (incl. the `analyst_rev` break). | Proposed — awaiting confirmation |
+| D6 | 2026-11-27 | Baseline = **pre-declared** raw 1-day reversal (B0) as the official benchmark. The **worst** of the 20 alphas (by out-of-sample net Sharpe) is also shown, as a reference floor only. | B0 is fixed in advance, so improvements are not inflated by picking the floor after the fact; the worst alpha adds context. (O1, user decision) | Adopted |
+| D7 | 2026-11-27 | Validation = **nested, expanding-window walk-forward** over the whole sample (§6.1), replacing the earlier "locked 2025 holdout" proposal. Outer loop: monthly test folds, Jan 2024 → Nov 2025 (23 folds, 490 out-of-sample days). Inner loop: time-ordered validation blocks inside each training window, used for all selection and tuning. | User proposal (O2). It evaluates the *whole selection procedure* out of sample over ~2 years instead of one 228-day window, and respects time order. A locked 2025 holdout would not be pristine anyway: v1 already computed 2025 statistics. | Adopted |
 | D8 | 2026-11-27 | Only the top-K (K = 3) alphas from the dev tournament are optimised; all others are reported but frozen. | Project requirement; also limits degrees of freedom. | Adopted |
 | D9 | 2026-11-27 | Signal-combination default = **equal weight** of standardised signals; fitted (IC) weights allowed only if shrunk ≥ 50% toward equal. | With short histories, equal weight beats fitted weights out of sample. | Adopted |
 | D10 | 2026-11-27 | `sentiment` is never used at its same-day value. It is tested (i) at its legal lag, (ii) as a news/no-news conditioner of reversal, (iii) as a price-orthogonal residual. | Its same-day correlation is a timing illusion; Chan (2003) / Tetlock give a legitimate channel. | Adopted |
@@ -28,6 +28,9 @@
 | D14 | 2026-11-27 | Every backtest run is appended to a trial ledger; the final strategy reports a deflated Sharpe ratio using the ledger's trial count. | Multiple-testing control and audit trail. | Adopted |
 | D15 | 2026-11-27 | Treat the file as an **unbalanced long panel** keyed by (`date`, `ticker`). Primary statistic = **per-date cross-sectional rank IC**; inference on the 744-day IC series (Fama–MacBeth style, Newey–West for overlapping horizons). Pooled-row correlations and t = IC·√N are never used. Clean *before* any cross-sectional operation. | One bad cell contaminates both its stock's time series and its day's cross-section. Pooled Pearson doubles on raw data (0.067 vs 0.031 clean) while per-date rank IC barely moves (0.0298 vs 0.0295). Rows on the same date are not independent. (§1.3) | Proposed |
 | D16 | 2026-11-27 | Working assumption: the panel is **synthetic, with deliberately planted data errors** (one of each type). Data hygiene is reported as a Task 1 finding, and the "real money" verdict carries a synthetic-data caveat. | Gaussian returns (excess kurtosis 0.16), only 2 days with an absolute return above 8% in 29,549 stock-days, vendor columns exactly N(0,1), perfectly balanced 8 stocks per sector. (§1.3) | Proposed |
+| D17 | 2026-11-27 | Walk-forward warm-up = **12 months** (first test month Jan 2024), not 2 months. | The strongest signal's per-date rank IC has daily std 0.156, so its t-stat after 2 / 6 / 12 months of training is 1.2 / 2.1 / 3.0. Shorter warm-ups select alphas on noise. | Proposed — awaiting confirmation |
+| D18 | 2026-11-27 | Walk-forward settings (warm-up, fold length, inner blocks, purge, K = 3, gates) are **frozen before the first run**. Any later change is a new ledger entry and counts toward the deflated Sharpe. | Nested CV removes selection bias *inside* the loop, but not researcher choices *outside* it (e.g. re-running with a different warm-up until the result looks good). | Adopted |
+| D19 | 2026-11-27 | Scope = **all 20** pre-registered variants (O3). Tournament ranking = **net Sharpe at each alpha's natural horizon** $h^*$ (O4), scored on inner-validation blocks. | User decisions. V1–V3 are needed for the Task 1 verdict anyway; the natural horizon is fair to slow signals. | Adopted |
 
 ---
 
@@ -189,7 +192,7 @@ Every theme lists: the **evidence** (year and venue), what it **means for our da
   - Replication crisis largely *not* present for well-specified factors (Jensen, Kelly & Pedersen, *JF* 2023).
   - "Null Zoo" simulations: return autocorrelation inflates false positives of naive tests.
   - **arXiv 2603.20319**: *implementation* risk (backtest-engine bugs) is a separate source of error from statistical overfitting, so the engine itself must be unit-tested.
-- **For `data.csv`:** equal-weight combination (D9), a trial ledger plus deflated Sharpe (D14), a locked holdout (D7), engine unit tests (Stage 5), and parameter-plateau checks instead of peak-picking.
+- **For `data.csv`:** equal-weight combination (D9), a trial ledger plus deflated Sharpe (D14), nested walk-forward validation (D7), engine unit tests (Stage 5), and parameter-plateau checks instead of peak-picking.
 
 ### Theme I — Lower priority / rejected (NEW in v2)
 - **MAX / lottery & idiosyncratic volatility:** confirmed in India ("Lottery factor and stock returns: Evidence from India", ScienceDirect 2024; data to 2021), with conflicting results on whether MAX subsumes the IVOL effect. These are slow monthly-type signals, and with N = 40 and T = 750 we have little power to detect them. **Optional** at most.
@@ -296,11 +299,41 @@ Each alpha has **one economic hypothesis**, **parameters fixed in advance**, and
 ## 6. Project Pipeline (proposed)
 
 ```
-Stage 0  Ingest & clean ─► Stage 1  Point-in-time layer ─► Stage 2  Signal audit (Task 1)
+Stage 0  Ingest & clean ─► Stage 1  Point-in-time layer ─► Stage 2  Signal audit (Task 1, descriptive)
 Stage 3  Alpha library (§5) ─► Stage 4  Standard construction ─► Stage 5  Backtest engine (unit-tested)
-Stage 6  Dev tournament + uniqueness gates ─► Stage 7  Optimise top-3 only
-Stage 8  Locked 2025 holdout + robustness ─► Stage 9  Verdict & deliverables
+┌─ Outer walk-forward loop: 23 monthly folds, Jan 2024 → Nov 2025 (§6.1) ─────────────┐
+│  Stage 6  Tournament + uniqueness gates ─► Stage 7  Optimise top-3   (inner CV only) │
+│  ─► trade the next month out of sample; positions carry over between folds          │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+Stage 8  Stitched out-of-sample evaluation + robustness ─► Stage 9  Verdict & deliverables
 ```
+
+### 6.1 Validation design — nested expanding-window walk-forward (D7, D17, D18)
+
+| Setting | Value | Reason |
+|---|---|---|
+| Outer folds | Monthly test blocks, Jan 2024 → Nov 2025 = **23 folds, 490 trading days** | Re-selection is monthly; the 23 test months are stitched into one out-of-sample series, and only that series is reported. |
+| Outer training window | **Expanding**, from 2023-01-02 to the end of the previous month; initial length 12 months (D17) | Enough data to detect an IC of ~0.03 at t ≈ 3. |
+| Inner validation | The last 6 months of each training window, split into **3 time-ordered 2-month blocks**; each block is scored using only data before it | Recent blocks make selection adaptive: a decaying alpha (e.g. `analyst_rev` in 2025) is dropped within months, even though the expanding window still contains its good history. |
+| Inner split type | Train → validation only. The outer test month plays the "test" role. | A third inner split would leave blocks too small to rank anything. |
+| Purge | Drop the last $h^*$ days of any training or inner-train segment whose forward-return label overlaps the next segment | Prevents label leakage from multi-day horizons. Features are already point-in-time, so no further embargo is needed. |
+| Chosen inside each fold | Top-3 alphas (Stage 6 gates), $h^*$ per alpha, cost control (Stage 7a), combination (Stage 7b) | All selection and tuning sees only data available before the test month. |
+| P&L simulation | **One continuous backtest**: positions carry across fold boundaries, and switching alphas is charged 5 bps like any trade | Re-selection churn is a real cost. |
+| Standalone runs | Each of the 20 alphas also runs alone through the same loop (its own $h^*$ chosen per fold) | Gives B0's and the worst alpha's out-of-sample curves on the same window (D6). |
+
+**Fold $k$, test month $m_k$:**
+```
+training window  = 2023-01-02 … end of month m_k − 1        (expanding)
+inner block 1    : score on months −6…−5 using data before them
+inner block 2    : score on months −4…−3 using data before them
+inner block 3    : score on months −2…−1 using data before them
+                   (each boundary purged by h* days)
+select / tune    : top-3 alphas, h*, cost control, combination  ← mean inner-validation net Sharpe
+refit            : chosen settings re-estimated on the full training window
+trade            : month m_k out of sample; positions roll into month m_k+1
+```
+
+**What the "one strategy" for Task 2 is:** the *procedure* — monthly re-selection under fixed rules. The reported Sharpe, turnover and cumulative chart are the stitched out-of-sample results. The live version is the same procedure refit on all data to 2025-11-14.
 
 **Stage 0 — Ingest & clean.** Apply §1.2 rules Q1–Q5 using *generic detectors* (not hard-coded dates), and print a cleaning report of what changed. Output: date × ticker matrices for every field.
 
@@ -323,11 +356,13 @@ Stage 8  Locked 2025 holdout + robustness ─► Stage 9  Verdict & deliverables
 - **Backfill tests for `analyst_rev`:** abrupt versus gradual break (monthly IC); pre-2025 vs 2025 lag-1 autocorrelation, dispersion and correlation with *past* 5- and 20-day returns.
 - **Output:** a "pay / don't pay / pay only with conditions" table per vendor column.
 
-**Stage 3 — Alpha library.** Compute all 20 pre-registered variants (§5) over the full sample. Only dev-period results are looked at until Stage 8.
+- Stage 2 is **descriptive** (it answers Task 1). Its full-sample statistics never feed alpha selection, which happens only inside the walk-forward loop.
+
+**Stage 3 — Alpha library.** Compute all 20 pre-registered variants (§5) over the full sample. Every signal is causal, so this leaks nothing. Signals are *scored* only inside the walk-forward loop.
 
 **Stage 4 — Standard construction (identical for every alpha, for a fair tournament).**
 - Signal → winsorise ±3 → **sector-neutral** z-score → $w_{i,t} = z_{i,t} / \sum_j \lvert z_{j,t} \rvert$, which is dollar-neutral and sector-neutral with gross exposure 1.
-- Each alpha is held at its dev-estimated natural horizon $h^* \in \{1, 3, 5, 10\}$ via overlapping $1/h^*$ tranches. This is fair to slow signals without per-alpha tuning.
+- Each alpha is held at its natural horizon $h^* \in \{1, 3, 5, 10\}$, estimated from IC decay **within each training window**, via overlapping $1/h^*$ tranches. This is fair to slow signals without free per-alpha tuning.
 
 **Stage 5 — Backtest engine.**
 - Mechanics: drifted weights, turnover, 5 bps cost, STK17 delisting exit (Theme G accounting).
@@ -340,36 +375,39 @@ Stage 8  Locked 2025 holdout + robustness ─► Stage 9  Verdict & deliverables
   - block-bootstrap Sharpe CI.
 - **Unit tests:** the perfect-foresight test; a random signal gives Sharpe ≈ 0; constant weights generate only drift turnover; costs scale linearly with the bps input; the delisting exit is charged once.
 
-**Stage 6 — Dev tournament (2023–24 only) + uniqueness gates.**
-- Rank by dev **net** Sharpe under Stage 4 construction. Admit the top **K = 3** that pass all gates:
-  - **G1** — beats B0 net Sharpe;
-  - **G2** — positive IC in *both* 2023 and 2024;
+**Stage 6 — Tournament + uniqueness gates (inside each outer fold).**
+- Rank by **net** Sharpe under Stage 4 construction, averaged over the 3 inner-validation blocks (D19). Admit the top **K = 3** that pass all gates:
+  - **G1** — beats B0 net Sharpe on inner validation;
+  - **G2** — positive IC in at least 2 of the 3 inner-validation blocks (2-month blocks are noisy: a true IC of 0.03 is positive in a block only ~89% of the time);
   - **G3** (uniqueness) — the residual IC after cross-sectionally regressing out B0/F1 and the already-admitted alphas has t > 2;
   - **G4** — signal correlation with admitted alphas < 0.5.
 - Every run is logged to `research/trial_ledger.csv`.
 
-**Stage 7 — Optimise the top-3 only (dev).**
+**Stage 7 — Optimise the top-3 only (inside each outer fold, inner CV only).**
 - **7a, cost control per alpha:** compare the no-trade band ($\tau$, 3-point grid), partial rebalancing ($\lambda \in \{1, 0.5, 0.25\}$) and horizon tranches — as alternatives, not stacked. Choose the **simplest option on a plateau** (neighbours within ~10% of the best), not the peak.
 - **7b, combination:** equal-weight the standardised admitted signals (the default), versus IC weights shrunk 50% toward equal. Combine at signal level so trades cross internally, then apply the chosen cost control to the combined book.
 - **7c, vendor gate:** V1b's causal gate if V1 is admitted.
 - All configurations go into the ledger.
 
-**Stage 8 — Locked holdout (2025, run once) + robustness.**
-- Holdout net and gross Sharpe, turnover, drawdown, compared with B0 on the same window.
+**Stage 8 — Stitched out-of-sample evaluation (Jan 2024 → Nov 2025) + robustness.**
+- Out-of-sample net and gross Sharpe, turnover and drawdown, compared with B0 and the worst alpha on the same window.
+- **Selection-frequency table:** how many of the 23 folds selected each alpha, and when alphas entered or left (e.g. whether `analyst_rev` drops out in 2025).
+- In-sample vs out-of-sample gap: the same procedure's full-sample in-sample Sharpe next to its out-of-sample Sharpe, as an overfitting gauge.
+- Out-of-sample results by year (2024, 2025).
 - Cost sensitivity at 0 / 5 / 10 / 20 bps; break-even cost.
 - Parameter-neighbour table; drop-one-sector; excluding STK17.
 - Block-bootstrap Sharpe CI; **deflated Sharpe** with N = the ledger's trial count.
 
 **Stage 9 — Verdict & deliverables.**
 - **"Real money?" checklist:**
-  - holdout Sharpe CI excludes 0;
+  - the out-of-sample Sharpe CI excludes 0;
   - break-even cost > 2× the assumed 5 bps;
   - the short leg is implementable (SLB or single-stock futures, Theme J);
   - capacity;
   - decay risk;
   - the synthetic/vendor-data caveat.
 - **Deliverables:**
-  - `writeup.pdf` — ≤ 2 pages, conclusions first, one cumulative-return chart (gross and net, B0 overlay, holdout shaded);
+  - `writeup.pdf` — ≤ 2 pages, conclusions first, one cumulative-return chart of the stitched out-of-sample period (gross and net, with B0 and the worst alpha overlaid);
   - `code.py` — Stages 0–8 condensed, runs top to bottom on `data.csv`;
   - `ai_log.pdf` — ≤ ½ page.
 
@@ -388,7 +426,7 @@ submission/<Full_Name>/         ← code.py, writeup.pdf, ai_log.pdf
 1. **No look-ahead:** every transformation (z-scores, vol, EMA, rolling IC, sentiment residuals) uses information ≤ close $t$. `sentiment` is used only from close $t+1$. Leakage tests run automatically (Stage 1).
 2. **Pre-registration:** hypotheses, parameters and falsification criteria are fixed in §5 *before* backtesting. Any new idea gets a new ID and a dated entry in §0.
 3. **Low degrees of freedom:** no ML/RL black boxes, no exhaustive grids. Parameters come from the literature or from the dev IC-decay curve, and are checked for a plateau rather than a spike.
-4. **Locked holdout + ledger:** 2025 is touched once. Every trial is logged, and a deflated Sharpe is reported for the final choice.
+4. **Nested walk-forward + ledger:** all selection and tuning happen inside the loop on past data only. The loop settings are frozen before the first run (D18). Every trial is logged, and a deflated Sharpe is reported for the final choice.
 5. **Engine correctness is tested separately** from statistical significance (arXiv 2603.20319).
 6. **Honest "real money" criteria:** 40-stock breadth; vendor decay or backfill; SLB/futures shorting costs and recall risk beyond 5 bps; synthetic-data caveats.
 
@@ -398,10 +436,11 @@ submission/<Full_Name>/         ← code.py, writeup.pdf, ai_log.pdf
 
 | ID | Question | Proposal | Status |
 |---|---|---|---|
-| O1 | Baseline definition | Pre-declared B0 (raw 1-day reversal) — D6 | Awaiting confirmation |
-| O2 | Holdout design | 2025 locked holdout, run once — D7 | Awaiting confirmation |
-| O3 | Scope | All 20 variants; F3 and V3 can be cut if time is short | Awaiting confirmation |
-| O4 | Tournament ranking metric | Dev net Sharpe at the natural horizon $h^*$ (Stage 4) | Awaiting confirmation |
+| O1 | Baseline definition | B0 official + worst alpha as a reference floor — D6 | Resolved 2026-11-27 |
+| O2 | Validation design | Nested expanding-window walk-forward — D7, §6.1 | Resolved 2026-11-27 |
+| O3 | Scope | All 20 variants — D19 | Resolved 2026-11-27 |
+| O4 | Tournament ranking metric | Net Sharpe at the natural horizon $h^*$ — D19 | Resolved 2026-11-27 |
+| O5 | Walk-forward parameters | 12-month warm-up (D17), monthly folds, 3 × 2-month inner blocks, purge $h^*$ days, expanding window | Awaiting confirmation |
 
 ---
 
