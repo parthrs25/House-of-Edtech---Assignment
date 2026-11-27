@@ -26,6 +26,8 @@
 | D12 | 2026-11-27 | `retail_flow` is tested in both signs and as a conditioner before being called noise. | Post-2021 literature finds retail flow either dead or contrarian. | Adopted |
 | D13 | 2026-11-27 | Dropped: strategy-level volatility timing, ML/RL signal weighting (e.g. PPO), changepoint models. MAX/lottery = low priority. | T = 750, N = 40 is far too little data; vol-managed portfolios fail OOS; break-date CIs span decades. | Adopted |
 | D14 | 2026-11-27 | Every backtest run is appended to a trial ledger; the final strategy reports a deflated Sharpe ratio using the ledger's trial count. | Multiple-testing control and audit trail. | Adopted |
+| D15 | 2026-11-27 | Treat the file as an **unbalanced long panel** keyed by (`date`, `ticker`). Primary statistic = **per-date cross-sectional rank IC**; inference on the 744-day IC series (Fama–MacBeth style, Newey–West for overlapping horizons). Pooled-row correlations and t = IC·√N are never used. Clean *before* any cross-sectional operation. | One bad cell contaminates both its stock's time series and its day's cross-section. Pooled Pearson doubles on raw data (0.067 vs 0.031 clean) while per-date rank IC barely moves (0.0298 vs 0.0295). Rows on the same date are not independent. (§1.3) | Proposed |
+| D16 | 2026-11-27 | Working assumption: the panel is **synthetic, with deliberately planted data errors** (one of each type). Data hygiene is reported as a Task 1 finding, and the "real money" verdict carries a synthetic-data caveat. | Gaussian returns (excess kurtosis 0.16), only 2 days with an absolute return above 8% in 29,549 stock-days, vendor columns exactly N(0,1), perfectly balanced 8 stocks per sector. (§1.3) | Proposed |
 
 ---
 
@@ -56,6 +58,41 @@ Scan performed 2026-11-27 on the raw file (29,831 rows).
 | — | Checked and clean | No other absolute return > 10%, no other absolute gap > 10%, no high = low bars, no zero volume; 7 unchanged closes (benign) | — |
 
 **Cleaning order:** Q1 → Q2 → Q3 → Q4 → compute returns → Q5 inside the backtest.
+
+### 1.3 Panel structure — what it explains and what it does not (NEW, 2026-11-27)
+
+`data.csv` is a **long-format, unbalanced panel**: 40 tickers × 750 dates, keyed by (`date`, `ticker`), with one ticker (STK17) ending early.
+
+**Which data problems are panel-related?**
+
+| Problem | Panel-related? | Comment |
+|---|---|---|
+| Q2 duplicates | Partly | A key violation typical of assembling a long panel (appends/merges). The panel key makes it detectable. |
+| Q5 STK17 ends early | Yes | An *unbalanced* panel. The cause is a delisting event, which brings survivorship handling. |
+| Q4 STK18 split | No | A corporate action. It would exist in a single-stock series too. |
+| Q3 STK11 bad tick | No | A single-cell entry error (close × 10, O/H/L fine). |
+| Q1 `xdate` header | No | A naming quirk. |
+
+**Why the panel structure matters anyway:**
+1. **Two-way contamination.** A bad cell poisons its stock's *time series* (returns, 20-day vol and rolling stats for weeks) **and** that day's *cross-section*. Example: STK11's fake +930% would inflate the PHARMA sector mean that day by ~+116%, corrupting the sector-residual return of all 7 PHARMA peers.
+2. **Pooled statistics are outlier-driven.** For the delivery×return interaction against the 5-day forward return:
+
+   | Statistic | Raw data | Cleaned data |
+   |---|---|---|
+   | Pooled Pearson r | +0.067 | +0.031 |
+   | Per-date rank IC | +0.0298 | +0.0295 |
+
+   Two bad cells doubled the pooled number; the per-date rank IC is unaffected.
+3. **Rows are not independent.** The 40 stocks on a date share shocks, so the effective sample is ~744 dates, not ~29,500 rows. v1's t-stats are consistent with t = IC·√(pooled N) (0.037 × √29,200 ≈ 6.3; `analyst_rev` 2024: 0.048 × √~10,000 ≈ 4.8). The correct date-level test for the delivery×return interaction (cleaned) is **NW t = +5.2** — the finding survives, but the method changes for every signal (D15).
+
+**Synthetic-data fingerprints (D16):**
+- Pooled daily-return excess kurtosis is 0.16 (Gaussian = 0; real NSE stocks are strongly fat-tailed).
+- Only 2 stock-days have an absolute return above 8%, out of 29,549.
+- `sentiment`, `analyst_rev` and `retail_flow` are each mean ≈ 0, std ≈ 1, skew ≈ 0, excess kurtosis ≈ 0.
+- Exactly 8 stocks per sector.
+- Every error type appears exactly once, against otherwise pristine data.
+
+Conclusion: the errors look **deliberately planted** to test data hygiene, not like by-products of the panel format.
 
 ---
 
@@ -180,6 +217,7 @@ Every theme lists: the **evidence** (year and venue), what it **means for our da
 | C9 | `analyst_rev` 2025 break attributed to crowding/regime shift only | **Backfill** is an equally plausible explanation and must be tested (D11). | Alt-data due-diligence literature |
 | C10 | Rolling-IC weighting "e.g. 60d–120d lookback, tested for sensitivity across nearby windows" | Window **fixed a priori at 60 days** (gate, not weight). 40/120 are reported as sensitivity only, never selected. | Anti-overfitting (D13, D14) |
 | C11 | Unverified references (not found or not checked in the 2026-11-27 search): *"AI-Driven Alpha Decay…"* (arXiv 2026); Kuliga & Shnurnikov (arXiv 2412.03305); Lee (Dec 2025) *"Return-Decay Residuals and Tail-Risk Forecasting"*; Du et al. (2025/26) *"ML Enhanced Multi-Factor… Bias Correction"*; *"Downside Risk Reduction Using Regime-Switching Signals"* (2024); *"On the Effect of Alpha Decay and Transaction Costs on the Multi-period Optimal Trading Strategy"* (Feb 2025) | **Do not cite in the write-up until verified.** | §9 |
+| C12 | t-stats such as "IC = +0.037 (t = +6.32)" and the `analyst_rev` yearly t-stats | These match t = IC·√(pooled rows), which treats the 40 stocks on a date as independent. Replaced by date-level inference (per-date rank IC, Newey–West). For delivery×return the corrected t is +5.2 on cleaned data, so the conclusion holds. | §1.3, D15 |
 
 ---
 
@@ -276,7 +314,7 @@ Stage 8  Locked 2025 holdout + robustness ─► Stage 9  Verdict & deliverables
 
 **Stage 2 — Signal audit (the Task 1 evidence).**
 - For each raw column and derived feature:
-  - rank-IC at horizons $h \in \{0, 1, 2, 5, 10, 20\}$ with Newey–West t-stats;
+  - rank-IC at horizons $h \in \{0, 1, 2, 5, 10, 20\}$, computed **per date**, with inference on the date-level IC series (Newey–West t-stats; never pooled rows — D15);
   - IC by year and by sector;
   - lag-1 autocorrelation (a proxy for turnover);
   - IC decay curve → half-life → natural holding horizon $h^*$;
