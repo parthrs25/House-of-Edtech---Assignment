@@ -17,7 +17,7 @@
 | D3 | 2026-11-27 | All preliminary statistics in v1 (ICs, correlations, drift) are marked **stale — recompute after cleaning**. | The STK18 split day is a −50% "move" on 26% delivery — exactly the low-delivery bucket the delivery×return idea relies on. | Pending recompute |
 | D4 | 2026-11-27 | Citation fixes: withdrawn paper removed, wrong title corrected, unverified references flagged (§3, §9). | Every citation in the write-up must survive interview scrutiny. | Done |
 | D5 | 2026-11-27 | Cost-control theory corrected: proportional costs (our 5 bps) → **no-trade band** is the theoretically matched tool. Partial rebalancing (Gârleanu–Pedersen) is the *quadratic*-cost solution and is kept only as a comparator. Smoothing, bands and partial rebalancing are tested as **alternatives, not stacked**. | Classic proportional-cost theory; GP (2013) assumptions; arXiv 2411.07949. | Adopted |
-| D6 | 2026-11-27 | Baseline = **pre-declared** raw 1-day reversal (B0) as the official benchmark. The **worst** of the 20 alphas (by out-of-sample net Sharpe) is also shown, as a reference floor only. | B0 is fixed in advance, so improvements are not inflated by picking the floor after the fact; the worst alpha adds context. (O1, user decision) | Adopted |
+| D6 | 2026-11-27 | Baseline = **pre-declared** raw 1-day reversal (B0) as the official benchmark. The **worst** of the 22 alphas (by out-of-sample net Sharpe) is also shown, as a reference floor only. | B0 is fixed in advance, so improvements are not inflated by picking the floor after the fact; the worst alpha adds context. (O1, user decision) | Adopted |
 | D7 | 2026-11-27 | Validation = **nested, expanding-window walk-forward** over the whole sample (§6.1), replacing the earlier "locked 2025 holdout" proposal. Outer loop: monthly test folds, Jan 2024 → Nov 2025 (23 folds, 490 out-of-sample days). Inner loop: time-ordered validation blocks inside each training window, used for all selection and tuning. | User proposal (O2). It evaluates the *whole selection procedure* out of sample over ~2 years instead of one 228-day window, and respects time order. A locked 2025 holdout would not be pristine anyway: v1 already computed 2025 statistics. | Adopted |
 | D8 | 2026-11-27 | Only the top-K (K = 3) alphas from the dev tournament are optimised; all others are reported but frozen. | Project requirement; also limits degrees of freedom. | Adopted |
 | D9 | 2026-11-27 | Signal-combination default = **equal weight** of standardised signals; fitted (IC) weights allowed only if shrunk ≥ 50% toward equal. | With short histories, equal weight beats fitted weights out of sample. | Adopted |
@@ -34,6 +34,7 @@
 | D20 | 2026-11-28 | The step-by-step operational plan lives in `docs/pipeline.md` (the user's pipeline, updated after review). This file keeps the evidence and the decisions. | One place for "how", one for "why". | Adopted |
 | D21 | 2026-11-28 | If fewer than 3 alphas pass the gates in a round, trade only those that pass; if none pass, hold no positions that month. Plateau choice is a fixed rule: the simplest setting within 10% of the best practice-test score. | The walk-forward loop must be fully defined before its first run (D18); no human judgment inside the loop. | Proposed — confirm at Checkpoint 6 |
 | D22 | 2026-11-28 | The `xdate` header was an accidental local edit by the user, not a vendor-data problem; header restored to `date`. | Correct the record (Q1). | Done |
+| D23 | 2026-11-28 | Proposal P1 resolved. **Added before any test:** trend alphas F6a/F6b (scope 20 → 22 trials); Stage 0 context charts (sector trends, market volatility over time, weekly view); Stage 2 sentiment "jumpiness" check. **Rejected:** calendar patterns. | F6 fills the only gap in the library (no longer-horizon trend bet), trades slowly (cheap under 5 bps), and should diversify the reversal family. Calendar effects cancel in a dollar-neutral book, and the synthetic calendar has none. Writing F6 down before testing keeps the answer sheet closed. | Adopted |
 
 ---
 
@@ -207,6 +208,14 @@ Every theme lists: the **evidence** (year and venue), what it **means for our da
 - Shorting cash equities overnight in India requires **SLB** (Securities Lending & Borrowing). The market is shallow, only F&O-eligible stocks qualify, and mutual funds cannot short. SEBI set up a working group to review short selling and SLB in Nov 2025, and reports describe plans to roughly double the eligible list. SLB lending fees rose sharply in 2025-26 (₹697 cr vs ₹425 cr).
 - **Implication:** the short leg would in practice be implemented through **single-stock futures** (basis, roll cost, lot sizes) or SLB (borrow fee, recall risk). Both are costs beyond the 5 bps in the brief, and feed the "would you put real money on it?" answer.
 
+### Theme K — Trends that continue: momentum and "Frog in the Pan" (NEW, 2026-11-28)
+- **Evidence**
+  - **Da, Gurun & Warachka (2014, *Review of Financial Studies* 27(7))**, "Frog in the Pan: Continuous Information and Momentum": investors under-react to information that arrives in many small pieces. Momentum is +5.94% for stocks whose past return came continuously, versus −2.07% for stocks with similar past returns that came in a few large jumps. Their measure is information discreteness, $\text{ID} = \operatorname{sign}(\text{past return}) \cdot (\%\text{neg days} - \%\text{pos days})$.
+  - **India:** older NSE studies document momentum profits; the Nifty-50 study (Agarwal, SSRN, 2010–2025) finds the momentum-vs-reversal gap does not replicate in 2020–25. Evidence is mixed.
+  - Post-publication decay (McLean & Pontiff 2016) applies to momentum as to any published factor.
+- **For `data.csv`:** with only 3 years, use a 60-day look-back (not the usual 12 months) and skip the most recent 5 days. A trend signal changes slowly, so it trades little and is cheap under 5 bps, and it tends to diversify the reversal family. User proposal P1 ("always growing" trends; "+2% every week") maps directly onto F6a and F6b.
+- **Alphas:** F6a, F6b. **Confidence:** low–medium — the data looks synthetic, and the generator may not have planted any price trend.
+
 ---
 
 ## 3. Corrections to v1 (audit trail)
@@ -233,7 +242,7 @@ Every theme lists: the **evidence** (year and venue), what it **means for our da
 - $O_{i,t}, H_{i,t}, L_{i,t}, C_{i,t}$: split-adjusted, cleaned prices; $V_{i,t}$: split-adjusted volume; $\delta_{i,t}$ = `delivery_pct`/100.
 - $r_{i,t} = C_{i,t}/C_{i,t-1} - 1$ (close-to-close); $g_{i,t} = O_{i,t}/C_{i,t-1} - 1$ (overnight gap); $n_{i,t} = C_{i,t}/O_{i,t} - 1$ (intraday move).
 - **Sector residual:** $\tilde x_{i,t} = x_{i,t} - \frac{1}{\lvert s(i) \rvert}\sum_{j \in s(i)} x_{j,t}$.
-- $\hat\sigma_{i,t}$: 20-day close-to-close volatility (Parkinson range volatility as a robustness check).
+- $\hat\sigma_{i,t}$: 20-day close-to-close volatility (Parkinson range volatility as a robustness check). $\hat\sigma^{(60)}_{i,t}$: daily-return volatility over the F6 window $t-64 \dots t-5$; %pos / %neg: share of up / down days in that window.
 - $z_{cs}(\cdot)$: cross-sectional z-score on date $t$, winsorised at ±3. $z_{ts}(\cdot)$: own-history z-score versus the trailing 20 days $t-20 \dots t-1$.
 - **Timing:** a signal stamped $t$ uses only information available at close $t$; the position is set at close $t$ and earns $r_{i,t+1}$. `sentiment` for day $t$ is first usable at close $t+1$.
 
@@ -274,6 +283,13 @@ Each alpha has **one economic hypothesis**, **parameters fixed in advance**, and
   - *Hypothesis:* only conviction (delivered) volume carries the high-volume premium (Gervais et al. 2001; Korea 2025).
   - *Falsified if:* $u^S$ predicts as well as $u^D$, in which case the delivery split adds nothing beyond raw volume.
 
+- **F6 — Trend continuation (momentum) and steady trends.** $m_{i,t} = \ln C_{i,t-5} - \ln C_{i,t-65}$, the 60-day log return ending 5 days ago (skipping the last week keeps F6 separate from the 1–5-day reversal family).
+  - F6a: $s = \tilde m_{i,t} / \hat\sigma^{(60)}_{i,t}$ (sector-residual, risk-scaled trend).
+  - F6b: $s = z_{cs}(s^{F6a}_{i,t}) \cdot \big(1 - \text{rank}_{cs}(\text{ID}_{i,t})\big)$, where information discreteness $\text{ID}_{i,t} = \operatorname{sign}(m_{i,t}) \cdot (\%\text{neg}_{i,t} - \%\text{pos}_{i,t})$ over the same window. Low ID means the move came in many small steps, so steady trends get full weight and jumpy ones get almost none.
+  - *Hypothesis:* intermediate-horizon momentum; and investors under-react to information that arrives gradually (Da, Gurun & Warachka 2014, "Frog in the Pan").
+  - *Falsified if:* F6a IC ≤ 0 (no trend effect in this data), or F6b does not beat F6a (steadiness adds nothing).
+  - Added 2026-11-28 **before any test** (D23).
+
 ### Vendor columns
 - **V1 — Analyst revision.**
   - V1a: $s = z_{cs}(\widetilde{\text{analyst\_rev}}_{i,t})$ (sector-neutral level).
@@ -290,7 +306,7 @@ Each alpha has **one economic hypothesis**, **parameters fixed in advance**, and
   - V3b: $s = -z_{cs}(\text{retail\_flow}_{i,t}) \cdot \mathbb{1}[\delta_{i,t} < \text{median}_{cs}]$ — fade retail buying on speculative, low-delivery days.
   - *Falsified if:* absolute IC stays within the shuffled-signal noise band at all horizons.
 
-**Trial count (pre-registered):** B0 1 + F1 2 + F2 4 + F3 1 + F4 2 + F5 2 + V1 2 + V2 3 + V3 3 = **20**. All later optimisation trials are added to the ledger.
+**Trial count (pre-registered):** B0 1 + F1 2 + F2 4 + F3 1 + F4 2 + F5 2 + F6 2 + V1 2 + V2 3 + V3 3 = **22** (F6 added 2026-11-28, D23). All later optimisation trials are added to the ledger.
 
 **Why these are "unique":**
 1. F4 and F5 exploit NSE-specific delivery data with no published academic test.
@@ -323,7 +339,7 @@ Stage 8  Stitched out-of-sample evaluation + robustness ─► Stage 9  Verdict 
 | Purge | Drop the last $h^*$ days of any training or inner-train segment whose forward-return label overlaps the next segment | Prevents label leakage from multi-day horizons. Features are already point-in-time, so no further embargo is needed. |
 | Chosen inside each fold | Top-3 alphas (Stage 6 gates), $h^*$ per alpha, cost control (Stage 7a), combination (Stage 7b) | All selection and tuning sees only data available before the test month. |
 | P&L simulation | **One continuous backtest**: positions carry across fold boundaries, and switching alphas is charged 5 bps like any trade | Re-selection churn is a real cost. |
-| Standalone runs | Each of the 20 alphas also runs alone through the same loop (its own $h^*$ chosen per fold) | Gives B0's and the worst alpha's out-of-sample curves on the same window (D6). |
+| Standalone runs | Each of the 22 alphas also runs alone through the same loop (its own $h^*$ chosen per fold) | Gives B0's and the worst alpha's out-of-sample curves on the same window (D6). |
 
 **Fold $k$, test month $m_k$:**
 ```
@@ -362,7 +378,7 @@ trade            : month m_k out of sample; positions roll into month m_k+1
 
 - Stage 2 is **descriptive** (it answers Task 1). Its full-sample statistics never feed alpha selection, which happens only inside the walk-forward loop.
 
-**Stage 3 — Alpha library.** Compute all 20 pre-registered variants (§5) over the full sample. Every signal is causal, so this leaks nothing. Signals are *scored* only inside the walk-forward loop.
+**Stage 3 — Alpha library.** Compute all 22 pre-registered variants (§5) over the full sample. Every signal is causal, so this leaks nothing. Signals are *scored* only inside the walk-forward loop.
 
 **Stage 4 — Standard construction (identical for every alpha, for a fair tournament).**
 - Signal → winsorise ±3 → **sector-neutral** z-score → $w_{i,t} = z_{i,t} / \sum_j \lvert z_{j,t} \rvert$, which is dollar-neutral and sector-neutral with gross exposure 1.
@@ -444,10 +460,10 @@ research/                       ← exploratory scripts + trial_ledger.csv (not 
 |---|---|---|---|
 | O1 | Baseline definition | B0 official + worst alpha as a reference floor — D6 | Resolved 2026-11-27 |
 | O2 | Validation design | Nested expanding-window walk-forward — D7, §6.1 | Resolved 2026-11-27 |
-| O3 | Scope | All 20 variants — D19 | Resolved 2026-11-27 |
+| O3 | Scope | All 20 variants — D19; extended to 22 by D23 | Resolved 2026-11-27 |
 | O4 | Tournament ranking metric | Net Sharpe at the natural horizon $h^*$ — D19 | Resolved 2026-11-27 |
 | O5 | Walk-forward parameters | 12-month warm-up (D17), monthly folds, 3 × 2-month inner blocks, purge $h^*$ days, expanding window | Resolved 2026-11-28 — frozen in `docs/pipeline.md` §1.1 |
-| O6 | User proposal P1 (extra analyses) | See `docs/pipeline.md` §4 | Under review |
+| O6 | User proposal P1 (extra analyses) | See `docs/pipeline.md` §4 | Resolved 2026-11-28 — D23 |
 
 ---
 
@@ -481,6 +497,7 @@ research/                       ← exploratory scripts + trial_ledger.csv (not 
 - *Withdrawn:* Not All Factors Crowd Equally (arXiv 2512.11913): https://arxiv.org/abs/2512.11913v2
 - Alternative-data due diligence (practitioner): https://precisionfederal.com/insights/evaluating-alternative-data · https://www.institutionalinvestor.com/article/2bw307dz431tofhcblvy8/innovation/unlocking-alpha-with-alt-data
 - Lottery factor and stock returns: Evidence from India (2024): https://www.sciencedirect.com/science/article/pii/S2214845024000267
+- Da, Gurun & Warachka — Frog in the Pan: Continuous Information and Momentum, *RFS* 2014 (verified 2026-11-28): https://econpapers.repec.org/RePEc:oup:rfinst:v:27:y:2014:i:7:p:2171-2218. · pre-publication version: https://digitalcommons.chapman.edu/business_articles/115
 - Volatility-managed portfolios critique: https://alphaarchitect.com/does-portfolio-timing-based-on-volatility-signals-outperform-buy-and-hold/ · DeMiguel et al., *JF* 2024: https://econpapers.repec.org/RePEc:bla:jfinan:v:79:y:2024:i:6:p:3859-3891
 - Gârleanu & Pedersen — Dynamic Trading with Predictable Returns and Transaction Costs: https://www.nber.org/papers/w15205
 - Portfolio Choice with Transaction Costs: a User's Guide: https://arxiv.org/pdf/1207.7330

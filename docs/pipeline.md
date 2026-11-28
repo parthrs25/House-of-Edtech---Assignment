@@ -15,11 +15,11 @@
 | **Panel Inference** | Treat `data.csv` as an unbalanced `(date, ticker)` panel. Primary alpha metric = **per-date cross-sectional Spearman rank IC**; inference on the date-level IC time series using **Newey–West HAC $t$-statistics** (never pooled-row $t$-stats). |
 | **Data Cleaning** | Generic, rule-based detectors (never hard-coded dates) applied **before** any return or cross-sectional calculation. The vendor file's header is `date`; the accidental `xdate` edit in the repo copy has been restored. `code.py` accepts **either** header, so it runs on any copy of the file. |
 | **Point-in-Time Discipline** | Close-available columns (`OHLCV`, `delivery_pct`, `analyst_rev`, `retail_flow`) are stamped at day $t$ close (`15:30`) → earn `ret(t → t+1)`. `sentiment` (published `07:00` next morning) is lag-1 → earliest execution is the `t+1` close → earns `ret(t+1 → t+2)`. |
-| **Baseline** | **Pre-declared baseline `B0`** = raw 1-day reversal ($-r_{i,t}$) is the official benchmark. The **worst** of the 20 alphas (by out-of-sample net Sharpe) is also reported, as a reference floor only (D6). |
+| **Baseline** | **Pre-declared baseline `B0`** = raw 1-day reversal ($-r_{i,t}$) is the official benchmark. The **worst** of the 22 alphas (by out-of-sample net Sharpe) is also reported, as a reference floor only (D6). |
 | **Validation** | **Nested expanding-window walk-forward** (§1.1): 23 monthly "exam" rounds, Jan 2024 → Nov 2025. Every selection and tuning choice is made inside a round using **only earlier data**. *(Task 1 inspects the full 3-year data for vendor due diligence, but those full-sample statistics never feed alpha selection.)* (D7, D17, D18) |
 | **Cost-Control Theory** | Under **proportional costs (5 bps)**, the theoretically matched control is a **no-trade band**. Test (i) no-trade band, (ii) partial rebalancing (Gârleanu–Pedersen heuristic), and (iii) overlapping $1/h^*$ horizon tranches as **alternatives — never stacked**. |
 | **Signal Combination** | Default = **equal weight** of standardized admitted signals (combined at signal level so trades cross internally). IC-fitted weights allowed only if shrunk **≥ 50% toward equal weight**. |
-| **Anti-Overfitting** | Pre-registered 20-variant library; **top-$K$ ($K=3$)** admitted in each round via strict uniqueness gates; **parameter-plateau selection written as a fixed rule** (the simplest setting whose practice-test score is within 10% of the best); **all walk-forward rules frozen before the first run** (D18); every run logged to `research/trial_ledger.csv`; final strategy reports a **Deflated Sharpe Ratio (DSR)** and **block-bootstrap Sharpe CI**. No ML/RL black boxes or strategy-level vol timing. |
+| **Anti-Overfitting** | Pre-registered 22-variant library; **top-$K$ ($K=3$)** admitted in each round via strict uniqueness gates; **parameter-plateau selection written as a fixed rule** (the simplest setting whose practice-test score is within 10% of the best); **all walk-forward rules frozen before the first run** (D18); every run logged to `research/trial_ledger.csv`; final strategy reports a **Deflated Sharpe Ratio (DSR)** and **block-bootstrap Sharpe CI**. No ML/RL black boxes or strategy-level vol timing. |
 | **Implementation Hygiene** | Dedicated **unit tests** for the backtest engine and the walk-forward loop (see Stage 5) must pass before any tournament runs. |
 
 ### 1.1 Validation Design — Nested Walk-Forward (frozen settings)
@@ -61,7 +61,7 @@ Round 23 (Nov 25) LLLLLLLLLLLL   LLLLLLLLLLLL   LLLL112233E
 Stage 0  Ingest, Forensic EDA & Generic Cleaning
    └─► Stage 1  Point-in-Time Layer & Leakage / Null-Band Tests
           └─► Stage 2  Signal Audit, IC Decay Curves & Vendor Scorecard (Task 1, description only)
-                 └─► Stage 3  Pre-Registered 20-Variant Alpha Library
+                 └─► Stage 3  Pre-Registered 22-Variant Alpha Library
                         └─► Stage 4  Standard Fair-Tournament Construction
                                └─► Stage 5  Unit-Tested Backtest Engine & Walk-Forward Loop
    ┌─ 23 monthly rounds, Jan 2024 → Nov 2025 (§1.1) ───────────────────────────────┐
@@ -88,6 +88,11 @@ Stage 0  Ingest, Forensic EDA & Generic Cleaning
   3. **Split Detector:** Flag overnight gaps matching $-(1 - 1/k)$ for $k \in \{2, 3, 4, 5, 10\}$ that do not revert (`STK18`, `2024-02-01`: 2-for-1 split) → back-adjust pre-split OHLC $\div 2$ and volume $\times 2$ (`delivery_pct` unchanged).
   4. **Panel Return Construction:** Compute clean `date × ticker` matrices for $O, H, L, C, V, \delta$, $r_{i,t}$, $g_{i,t}$ (overnight gap), $n_{i,t}$ (intraday move), and 20-day rolling vol $\hat{\sigma}_{i,t}$.
   5. **Delisting Handling (`STK17`):** Retain all 539 unique rows through `2025-01-23` (no survivorship bias); mark the exit date so Stage 5 liquidates the position at the final close and charges exit cost.
+- **Context Charts (description only; saved to `research/outputs/stage0/`):**
+  1. **Sector trends:** cumulative equal-weight return of each of the 5 sectors (shows why every portfolio is sector-balanced).
+  2. **Market volatility over time:** 20-day rolling volatility of the equal-weight market return, plus the daily cross-sectional dispersion of returns (how calm or jumpy each period was).
+  3. **Weekly view:** week-by-week equal-weight market and sector returns.
+  4. **Before / after cleaning:** STK11 and STK18 price paths, raw vs. cleaned.
 - **Checkpoint 0:** Print the complete EDA & before/after cleaning report → review before Stage 1.
 
 ---
@@ -115,12 +120,13 @@ Stage 0  Ingest, Forensic EDA & Generic Cleaning
   - Compare pre-2025 vs. 2025 internal statistics: lag-1 autocorrelation, cross-sectional dispersion, and correlation with *past* 5-day & 20-day returns.
 - **Vendor Commercial Scorecard (Task 1 Deliverable):**
   - For each vendor column (`sentiment`, `analyst_rev`, `retail_flow`): standalone legal-lag IC, **incremental IC** after cross-sectionally residualizing out free exchange signals, yearly stability, implied turnover, and explicit verdict (**Pay / Do Not Pay / Conditional**).
+- **Sentiment "jumpiness" check (risk value of `sentiment`):** at the legal lag, does $\lvert \text{sent}_{i,t} \rvert$ predict how much the stock moves over days $t+2 \dots t+6$? Measured as per-date rank IC against future realised volatility, both taken relative to the stock's own trailing 20-day volatility (so naturally jumpy stocks don't dominate). Feeds the Task 1 verdict only; not an alpha.
 - **Checkpoint 2:** Review the Task 1 evidence and lock in the vendor recommendation.
 
 ---
 
-### Stage 3 — Pre-Registered 20-Variant Alpha Library
-Compute all **20 pre-registered variants** (exact notation: $\tilde{x}$ = sector-demeaned, $z_{cs}$ = cross-sectional z-score winsorized ±3, $z_{ts}$ = trailing 20-day own-history z-score, $\hat{\sigma}$ = 20-day rolling close-to-close volatility; all strictly causal $\le t$). Every signal is causal, so computing them over the full sample leaks nothing; they are only **scored** inside the walk-forward rounds.
+### Stage 3 — Pre-Registered 22-Variant Alpha Library
+Compute all **22 pre-registered variants** (exact notation: $\tilde{x}$ = sector-demeaned, $z_{cs}$ = cross-sectional z-score winsorized ±3, $z_{ts}$ = trailing 20-day own-history z-score, $\hat{\sigma}$ = 20-day rolling close-to-close volatility, $\hat{\sigma}^{(60)}$ = daily-return volatility over the F6 window $[t-64, t-5]$, %pos / %neg = share of up / down days in that window; all strictly causal $\le t$). Every signal is causal, so computing them over the full sample leaks nothing; they are only **scored** inside the walk-forward rounds.
 
 | ID | Signal Definition | Data | Trials | Economic Hypothesis & Falsification Rule |
 |---|---|---|---|---|
@@ -130,12 +136,13 @@ Compute all **20 pre-registered variants** (exact notation: $\tilde{x}$ = sector
 | **F3** | $-\widetilde{\text{CLV}}_{i,t}$, $\text{CLV} = (2C - H - L)/(H - L)$ | Free | 1 | End-of-day buying-pressure reversal proxy (Baltussen–Da–Soebhag 2024/25). Falsified if residual IC after F2a ≈ 0. |
 | **F4** | F4a: $z_{cs}(\delta_{i,t})\cdot \tilde{r}_{i,t}/\hat{\sigma}_{i,t}$; F4b: $z_{ts}(\delta_{i,t})\cdot \tilde{r}_{i,t}/\hat{\sigma}_{i,t}$ | Free | 2 | Delivery-conditioned continuation vs. reversal (Llorente *RFS* 2002). Falsified if residual IC after F1 ≈ 0. |
 | **F5** | Delivered vol $D=V\delta$, shock $u^D=\ln D - \overline{\ln D}_{20}$; F5a: $z_{cs}(u^D)$; F5b: $z_{cs}(u^D)\cdot\text{sign}(\tilde{r})$ *(Control: $u^S$)* | Free | 2 | Informed/delivered high-volume premium (Gervais *JF* 2001; Korea 2025). Falsified if speculative $u^S$ predicts equally well. |
+| **F6** | $m_{i,t} = \ln C_{i,t-5} - \ln C_{i,t-65}$ (60-day return, skipping the last 5 days). F6a: $\tilde{m}_{i,t}/\hat{\sigma}^{(60)}_{i,t}$; F6b: $z_{cs}(\text{F6a}) \cdot (1 - \text{rank}_{cs}(\text{ID}_{i,t}))$, where $\text{ID} = \text{sign}(m) \cdot (\%\text{neg} - \%\text{pos})$ over the same window | Free | 2 | Intermediate-horizon trend continuation (momentum). F6b: trends built from many small steady steps continue more than jumpy ones (Da, Gurun & Warachka *RFS* 2014, \"Frog in the Pan\"). Falsified if F6a IC ≤ 0 (no trend effect) or F6b does not beat F6a (steadiness adds nothing). |
 | **V1** | V1a: $z_{cs}(\widetilde{\text{analyst\_rev}})$; V1b: V1a $\times \mathbb{1}[\overline{\text{IC}}_{t,60} > 0]$ | Vendor | 2 | Slow revision drift + fixed 60d causal decay gate. |
 | **V2** | Always at legal lag $t+1$: V2a: $z_{cs}(\text{sent}_t)$; V2b: $\tilde{r}_t(\text{rank}_{cs}(\|\text{sent}_t\|)-0.5)$ *(Control: $-\tilde{r}_t$ at $t+1$)*; V2c: $z_{cs}(e_t)$ residual of $\text{sent}_t$ on $r_t, r_{t+1}$ | Vendor | 3 | Timing-illusion confirmation (V2a), Chan (*JFE* 2003) news/no-news conditioning (V2b), price-orthogonal news drift (V2c). |
 | **V3** | V3a: $\pm z_{cs}(\text{retail\_flow})$; V3b: $-z_{cs}(\text{retail\_flow})\cdot\mathbb{1}[\delta < \text{med}_{cs}]$ | Vendor | 3 | Both-sign completeness test + speculative low-delivery retail fade. |
 
-- **Total pre-registered trials:** `20` (all logged to `research/trial_ledger.csv`).
-- **Checkpoint 3:** Verify signal distributions, non-NaN coverage, and zero look-ahead across all 20 variants.
+- **Total pre-registered trials:** `22` (all logged to `research/trial_ledger.csv`).
+- **Checkpoint 3:** Verify signal distributions, non-NaN coverage, and zero look-ahead across all 22 variants.
 
 ---
 
@@ -167,7 +174,7 @@ Identical transformation for every alpha:
 ---
 
 ### Stage 6 — Practice-Test Tournament & Uniqueness Gates (inside each round)
-- In every round, score all 20 variants on the **3 practice tests** using Stage 4 construction + the Stage 5 engine; log every run to `research/trial_ledger.csv`.
+- In every round, score all 22 variants on the **3 practice tests** using Stage 4 construction + the Stage 5 engine; log every run to `research/trial_ledger.csv`.
 - Rank by **mean practice-test net Sharpe** and admit at most **Top-$K$ ($K = 3$)** alphas passing **all four gates**:
   - **G1:** Beats baseline `B0` on practice-test net Sharpe.
   - **G2:** Positive rank IC in **at least 2 of the 3** practice tests.
@@ -248,4 +255,4 @@ House-of-Edtech---Assignment/        # GitHub repository
 
 | ID | Date | Proposal | Status |
 |---|---|---|---|
-| P1 | 2026-11-28 | Extra analyses: sector-wise trend charts; sentiment stability vs. price stability; persistent "always growing" trends; unstable / daily-changing markets; week-by-week view; steady weekly growth (e.g. +2% every week) | Under review — see the discussion of 2026-11-28 |
+| P1 | 2026-11-28 | Extra analyses: sector-wise trend charts; sentiment stability vs. price stability; persistent "always growing" trends; unstable / daily-changing markets; week-by-week view; steady weekly growth (e.g. +2% every week) | **Resolved 2026-11-28 (D23).** Added: trend alphas F6a/F6b (Stage 3), sector-trend / market-volatility / weekly charts (Stage 0), sentiment "jumpiness" check (Stage 2). Unstable markets are covered by Stage 8 stress test 3. Rejected: calendar patterns (they cancel in a dollar-neutral book, and the synthetic calendar has none). |
