@@ -114,7 +114,7 @@ Stage 0  Ingest, Forensic EDA & Generic Cleaning
 > **Rule:** the full-sample numbers in this stage answer Task 1 and **never feed alpha selection**. The $h^*$ seen here is descriptive; the $h^*$ used for trading is re-estimated inside each round (Stage 4).
 
 - **Per-Column & Core Feature Diagnostics** (per-date cross-sectional Spearman rank IC + Newey–West HAC $t$-stats):
-  - Multi-horizon IC decay curve at $h \in \{0, 1, 2, 5, 10, 20\}$ days → empirical half-life → descriptive natural horizon.
+  - Multi-horizon IC decay curve at $h \in \{1, 2, 5, 10, 20\}$ days (same-day $h = 0$ is in Stage 1) plus single-day IC at lags 1–20 → strongest horizon → descriptive natural horizon.
   - Stability breakdown by **year (`2023 / 2024 / 2025`)** and by **sector (`AUTO / BANK / ENERGY / IT / PHARMA`)**.
   - **Lag-1 autocorrelation** (turnover proxy) and **quintile return spreads** (Q1–Q5, 8 stocks per quintile).
 - **Dedicated `analyst_rev` Forensics (Decay vs. Backfill Test):**
@@ -266,7 +266,7 @@ House-of-Edtech---Assignment/        # GitHub repository
 | Stage | Status | Date | Outputs |
 |---|---|---|---|
 | 0 — Ingest, EDA & cleaning | **Done — approved at Checkpoint 0** | 2026-11-28 | `research/common.py` (reusable cleaning), `research/stage0_eda.py`, `research/outputs/stage0/` (report, cleaning log, 4 charts) |
-| 1 — Point-in-time & leakage tests | **Done — awaiting Checkpoint 1 review** | 2026-11-28 | `research/stage1_pit.py`, `research/outputs/stage1/` (report, IC timing table, null bands, 2 charts); all 4 leakage tests PASS |
-| 2 — Signal audit (Task 1) | Not started | | |
+| 1 — Point-in-time & leakage tests | **Done — approved at Checkpoint 1** | 2026-11-28 | `research/stage1_pit.py`, `research/outputs/stage1/` (report, IC timing table, null bands, 2 charts); all 4 leakage tests PASS |
+| 2 — Signal audit (Task 1) | **Done — awaiting Checkpoint 2 review** | 2026-11-28 | `research/stage2_audit.py`, `research/outputs/stage2/` (report, 9 CSV tables, 2 charts). Provisional verdicts: sentiment and retail_flow **do not pay**; analyst_rev **conditional** |
 | 3–9 | Not started | | |
 
