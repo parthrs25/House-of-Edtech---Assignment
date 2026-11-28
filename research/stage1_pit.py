@@ -20,7 +20,7 @@ import pandas as pd
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research"))
-from common import (AVAILABILITY_LAG, PRICE_COLS, VENDOR_COLS, annualised_sharpe, base_features,  # noqa: E402
+from common import (AVAILABILITY_LAG, annualised_sharpe, base_features, scramble_after,  # noqa: E402
                     build_panel, clean, forward_return, load_raw, newey_west_t, rank_ic,
                     sector_neutral_weights, tradable)
 
@@ -150,23 +150,17 @@ tests.append(("T2 Availability lags", "sentiment usable at close t = raw sentime
 dates = P["close"].index
 cutoff = dates[len(dates) // 2]
 rng = np.random.default_rng(SEED)
-df2 = res.df.copy()
-after = df2["date"] > cutoff
-k = after.sum()
-df2.loc[after, PRICE_COLS] = df2.loc[after, PRICE_COLS].to_numpy() * rng.uniform(0.5, 1.5, (k, 1))
-df2.loc[after, "volume"] = (df2.loc[after, "volume"] * rng.uniform(0.2, 5, k)).round().astype("int64")
-df2.loc[after, "delivery_pct"] = rng.uniform(5, 95, k)
-for c in VENDOR_COLS:
-    df2.loc[after, c] = rng.standard_normal(k)
+df2 = scramble_after(res.df, cutoff, SEED)
 P2 = build_panel(df2)
 feats2 = base_features(P2)
 checks = {n: feats[n].loc[:cutoff].equals(feats2[n].loc[:cutoff]) for n in feats}
 checks["sigma20"] = P["sigma20"].loc[:cutoff].equals(P2["sigma20"].loc[:cutoff])
 checks["weights (analyst_rev)"] = sector_neutral_weights(feats["analyst_rev"], sector).loc[:cutoff].equals(
     sector_neutral_weights(feats2["analyst_rev"], sector).loc[:cutoff])
-changed_after = not feats["analyst_rev"].loc[cutoff:].iloc[1:].equals(feats2["analyst_rev"].loc[cutoff:].iloc[1:])
+changed_after = all(not np.allclose(feats[n].loc[cutoff:].iloc[1:].to_numpy(dtype=float),
+                                     feats2[n].loc[cutoff:].iloc[1:].to_numpy(dtype=float), equal_nan=True) for n in feats)
 tests.append(("T3 Future-perturbation", f"all data after {cutoff.date()} scrambled; {sum(checks.values())}/{len(checks)} "
-              "features and the weights are identical on/before that date (and do change after it)",
+              "features and the weights are identical on/before that date, and every feature changes after it",
               all(checks.values()) and changed_after))
 
 # T4 + null bands: random signals shuffled across stocks within each date

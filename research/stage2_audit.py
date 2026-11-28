@@ -22,7 +22,7 @@ import pandas as pd
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research"))
 from common import (VENDOR_COLS, annualised_sharpe, base_features, build_panel, clean,  # noqa: E402
-                    forward_return, load_raw, newey_west_t, rank_ic, sector_neutral_weights)
+                    forward_return, load_raw, newey_west_t, rank_ic, sector_neutral_weights, xs_residual)
 
 OUT = ROOT / "research" / "outputs" / "stage2"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -67,21 +67,6 @@ def fwd_cum(r: pd.DataFrame, hh: int) -> pd.DataFrame:
 def ic_stats(sig, tgt, lags=None):
     ic = rank_ic(sig, tgt)
     return ic, ic.mean(), newey_west_t(ic, lags)
-
-
-def xs_residual(y: pd.DataFrame, xs: list[pd.DataFrame]) -> pd.DataFrame:
-    """Per-date OLS residual of y on the free signals xs (with intercept): what y knows that they don't."""
-    Y = y.to_numpy(dtype=float)
-    X = np.stack([x.reindex_like(y).to_numpy(dtype=float) for x in xs], axis=2)
-    out = np.full_like(Y, np.nan)
-    for t in range(len(Y)):
-        ok = np.isfinite(Y[t]) & np.isfinite(X[t]).all(axis=1)
-        if ok.sum() < X.shape[2] + 6:
-            continue
-        A = np.column_stack([np.ones(ok.sum()), X[t][ok]])
-        beta, *_ = np.linalg.lstsq(A, Y[t][ok], rcond=None)
-        out[t, ok] = Y[t][ok] - A @ beta
-    return pd.DataFrame(out, index=y.index, columns=y.columns)
 
 
 # --------------------------------------------------------------------------- data & features

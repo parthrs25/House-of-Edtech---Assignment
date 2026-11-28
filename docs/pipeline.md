@@ -3,6 +3,7 @@
 > **Purpose:** Single operational reference for building, validating, and packaging the quantitative analysis and daily long-short strategy on `data.csv` (40 anonymised Indian equities, 750 trading days, closing-price execution, 5 bps cost per rupee traded).
 > **Companion document:** `docs/research_notes.md` — literature, evidence, and the decision log (the D-numbers referenced below).
 > **Workflow Rule:** Execute **one stage at a time**, pausing after each stage for review and approval before proceeding. Every high-impact prompt or adjustment is logged in `docs/ai_log_draft.md`.
+> **Improvement Rule (2026-11-28):** at every stage, look for improvements that make results more trustworthy or the code simpler — **never ones that add complexity** (D25).
 > **Submission Rule:** Only `writeup.pdf` (≤ 2 pages), `code.py`, and `ai_log.pdf` (≤ 0.5 page) go into `<Full_Name>/` and `<Full_Name>.zip`. This document, `docs/`, and `research/` stay outside the submission zip.
 > **Last updated:** 2026-11-28.
 
@@ -144,6 +145,8 @@ Compute all **22 pre-registered variants** (exact notation: $\tilde{x}$ = sector
 | **V3** | V3a: $\pm z_{cs}(\text{retail\_flow})$; V3b: $-z_{cs}(\text{retail\_flow})\cdot\mathbb{1}[\delta < \text{med}_{cs}]$ | Vendor | 3 | Both-sign completeness test + speculative low-delivery retail fade. |
 
 - **Total pre-registered trials:** `22` (all logged to `research/trial_ledger.csv`).
+- **Implementation:** all 22 formulas live in one registry, `research/alphas.py` (`build_alphas`), reused unchanged by later stages and `code.py`. Every signal is oriented **higher = buy**, stamped at the close where it can be traded, and masked to NaN on days a stock is not trading. `build_controls` adds the two diagnostic comparators (speculative-volume control for F5, plain lagged reversal for V2b) — never traded, not trials.
+- **Checkpoint 3 checks (no future returns used):** registry matches the 22 names; no infinite values; ≥ 99% coverage after warm-up; no STK17 signal after its exit; future-perturbation test (`common.scramble_after`, which scrambles open/high/low/close independently) leaves all 22 unchanged before the cutoff and changes all 22 after it; signal-correlation map of the variants.
 - **Checkpoint 3:** Verify signal distributions, non-NaN coverage, and zero look-ahead across all 22 variants.
 
 ---
@@ -267,6 +270,7 @@ House-of-Edtech---Assignment/        # GitHub repository
 |---|---|---|---|
 | 0 — Ingest, EDA & cleaning | **Done — approved at Checkpoint 0** | 2026-11-28 | `research/common.py` (reusable cleaning), `research/stage0_eda.py`, `research/outputs/stage0/` (report, cleaning log, 4 charts) |
 | 1 — Point-in-time & leakage tests | **Done — approved at Checkpoint 1** | 2026-11-28 | `research/stage1_pit.py`, `research/outputs/stage1/` (report, IC timing table, null bands, 2 charts); all 4 leakage tests PASS |
-| 2 — Signal audit (Task 1) | **Done — awaiting Checkpoint 2 review** | 2026-11-28 | `research/stage2_audit.py`, `research/outputs/stage2/` (report, 9 CSV tables, 2 charts). Provisional verdicts: sentiment and retail_flow **do not pay**; analyst_rev **conditional** |
-| 3–9 | Not started | | |
+| 2 — Signal audit (Task 1) | **Done — approved at Checkpoint 2** | 2026-11-28 | `research/stage2_audit.py`, `research/outputs/stage2/` (report, 9 CSV tables, 2 charts). Provisional verdicts: sentiment and retail_flow **do not pay**; analyst_rev **conditional** |
+| 3 — Alpha library (22 variants) | **Done — awaiting Checkpoint 3 review** | 2026-11-28 | `research/alphas.py` (registry), `research/stage3_alphas.py`, `research/outputs/stage3/` (report, coverage, signal correlation + chart); all 6 checks PASS |
+| 4–9 | Not started | | |
 

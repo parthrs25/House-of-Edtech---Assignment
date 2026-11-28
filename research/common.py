@@ -258,3 +258,38 @@ def sector_neutral_weights(signal: pd.DataFrame, sector: pd.Series, clip: float 
 def annualised_sharpe(daily: pd.Series) -> float:
     daily = pd.Series(daily).dropna()
     return float(daily.mean() / daily.std() * np.sqrt(252)) if daily.std() > 0 else float("nan")
+
+
+def xs_residual(y: pd.DataFrame, xs: list[pd.DataFrame]) -> pd.DataFrame:
+    """Per-date OLS residual of y on the free signals xs (with intercept): what y knows that they don't."""
+    Y = y.to_numpy(dtype=float)
+    X = np.stack([x.reindex_like(y).to_numpy(dtype=float) for x in xs], axis=2)
+    out = np.full_like(Y, np.nan)
+    for t in range(len(Y)):
+        ok = np.isfinite(Y[t]) & np.isfinite(X[t]).all(axis=1)
+        if ok.sum() < X.shape[2] + 6:
+            continue
+        A = np.column_stack([np.ones(ok.sum()), X[t][ok]])
+        beta, *_ = np.linalg.lstsq(A, Y[t][ok], rcond=None)
+        out[t, ok] = Y[t][ok] - A @ beta
+    return pd.DataFrame(out, index=y.index, columns=y.columns)
+
+
+def scramble_after(df: pd.DataFrame, cutoff, seed: int = 20261128) -> pd.DataFrame:
+    """Copy of the long panel in which every value dated after `cutoff` is replaced by random but valid
+    data, for look-ahead tests. Open, high, low and close are scrambled independently (keeping
+    low <= open, close <= high), so even signals built from within-day ratios see the change."""
+    rng = np.random.default_rng(seed)
+    out = df.copy()
+    m = out["date"] > cutoff
+    k = int(m.sum())
+    base = out.loc[m, "close"].to_numpy() * rng.uniform(0.5, 1.5, k)
+    o, c = base * rng.uniform(0.95, 1.05, k), base * rng.uniform(0.95, 1.05, k)
+    out.loc[m, "open"], out.loc[m, "close"] = o, c
+    out.loc[m, "high"] = np.maximum(o, c) * rng.uniform(1.0, 1.03, k)
+    out.loc[m, "low"] = np.minimum(o, c) * rng.uniform(0.97, 1.0, k)
+    out.loc[m, "volume"] = (out.loc[m, "volume"] * rng.uniform(0.2, 5, k)).round().astype("int64")
+    out.loc[m, "delivery_pct"] = rng.uniform(5, 95, k)
+    for col in VENDOR_COLS:
+        out.loc[m, col] = rng.standard_normal(k)
+    return out

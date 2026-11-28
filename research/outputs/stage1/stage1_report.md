@@ -43,8 +43,8 @@ These are single-column, full-sample, *description-only* numbers for Task 1. Pro
 |---|---|---|
 | T1 Alignment (perfect foresight) | IC at h=1 = 1.000 (min 1.000); same-day IC -0.015; gross Sharpe 120 | **PASS** |
 | T2 Availability lags | sentiment usable at close t = raw sentiment of t−1 (first day empty); close-time columns unchanged | **PASS** |
-| T3 Future-perturbation | all data after 2024-06-10 scrambled; 11/11 features and the weights are identical on/before that date (and do change after it) | **PASS** |
-| T4 Null calibration | 1000 random signals: mean IC -0.00017; spread 0.0059 vs theory 1/√(N−1)/√T = 0.0059 | **PASS** |
+| T3 Future-perturbation | all data after 2024-06-10 scrambled; 11/11 features and the weights are identical on/before that date, and every feature changes after it | **PASS** |
+| T4 Null calibration | 1000 random signals: mean IC +0.00001; spread 0.0058 vs theory 1/√(N−1)/√T = 0.0059 | **PASS** |
 
 All leakage tests passed: **True**.
 
@@ -54,14 +54,14 @@ All leakage tests passed: **True**.
 
 | metric | window | mean | 2.5% | 97.5% | 0.5% | 99.5% |
 |---|---|---|---|---|---|---|
-| IC | full sample | -0.0002 | -0.0120 | +0.0112 | -0.0162 | +0.0126 |
-| SR | full sample | +0.0047 | -1.1679 | +1.0938 | -1.5066 | +1.3521 |
-| IC | 1 year (250 days) | -0.0005 | -0.0203 | +0.0188 | -0.0263 | +0.0235 |
-| SR | 1 year (250 days) | -0.0237 | -2.1286 | +1.8858 | -2.6283 | +2.5825 |
-| IC | practice test (42 days) | +0.0000 | -0.0516 | +0.0478 | -0.0605 | +0.0606 |
-| SR | practice test (42 days) | -0.0130 | -4.6750 | +4.7191 | -6.4599 | +6.0990 |
+| IC | full sample | +0.0000 | -0.0111 | +0.0113 | -0.0150 | +0.0138 |
+| SR | full sample | -0.0197 | -1.2339 | +1.1452 | -1.6269 | +1.5269 |
+| IC | 1 year (250 days) | +0.0005 | -0.0199 | +0.0203 | -0.0243 | +0.0286 |
+| SR | 1 year (250 days) | +0.0207 | -1.9379 | +2.0624 | -2.6486 | +2.5761 |
+| IC | practice test (42 days) | +0.0021 | -0.0438 | +0.0490 | -0.0575 | +0.0642 |
+| SR | practice test (42 days) | +0.2287 | -4.9182 | +5.3092 | -6.0983 | +7.0993 |
 
-On a single 2-month practice test, pure noise reaches a gross Sharpe between **-4.7 and +4.7** 95% of the time. That is why selection averages three practice tests and also requires gates G2–G4, rather than trusting one block.
+On a single 2-month practice test, pure noise reaches a gross Sharpe between **-4.9 and +5.3** 95% of the time. That is why selection averages three practice tests and also requires gates G2–G4, rather than trusting one block.
 
 ## 5. Charts
 
