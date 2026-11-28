@@ -103,7 +103,9 @@ Stage 0  Ingest, Forensic EDA & Generic Cleaning
   - Lag 1 (known at `07:00` on day $t+1$): `sentiment` → first tradable at close $t+1$ → matched to $r_{t+2}$ (`close(t+1) → close(t+2)`).
 - **Automated Leakage & Null-Band Diagnostics:**
   1. **Same-day vs. legal-lag IC table:** Print `h = 0` alongside `h = 1` and `h = 2` for every column to expose timing illusions (e.g., `sentiment` `+0.71` contemporaneous vs. `~0` at `t+2`).
-  2. **Shuffled cross-section null band (≥ 200 permutations):** Generate empirical 95%/99% noise bands for per-date rank IC and Sharpe to judge true significance.
+  2. **Shuffled cross-section null band (≥ 200 permutations):** Generate empirical 95%/99% noise bands for per-date rank IC and Sharpe to judge true significance — for the full sample, 1 year, and one 42-day practice test.
+  3. **Automated leakage tests (must all PASS):** T1 alignment (a perfect-foresight signal scores IC = 1 at h = 1); T2 availability lags applied exactly as declared; T3 future-perturbation (scramble all data after a cutoff — nothing dated on or before it may change); T4 null calibration (random-signal IC spread matches theory).
+- **Shared code:** `research/common.py` gains `tradable`, `forward_return`, `base_features`, `rank_ic`, `newey_west_t`, `sector_neutral_weights` (the Stage 4 recipe) and `annualised_sharpe`, reused by every later stage.
 - **Checkpoint 1:** Confirm zero leakage and review the empirical null bands.
 
 ---
@@ -263,8 +265,8 @@ House-of-Edtech---Assignment/        # GitHub repository
 
 | Stage | Status | Date | Outputs |
 |---|---|---|---|
-| 0 — Ingest, EDA & cleaning | **Done — awaiting Checkpoint 0 review** | 2026-11-28 | `research/common.py` (reusable cleaning), `research/stage0_eda.py`, `research/outputs/stage0/` (report, cleaning log, 4 charts) |
-| 1 — Point-in-time & leakage tests | Not started | | |
+| 0 — Ingest, EDA & cleaning | **Done — approved at Checkpoint 0** | 2026-11-28 | `research/common.py` (reusable cleaning), `research/stage0_eda.py`, `research/outputs/stage0/` (report, cleaning log, 4 charts) |
+| 1 — Point-in-time & leakage tests | **Done — awaiting Checkpoint 1 review** | 2026-11-28 | `research/stage1_pit.py`, `research/outputs/stage1/` (report, IC timing table, null bands, 2 charts); all 4 leakage tests PASS |
 | 2 — Signal audit (Task 1) | Not started | | |
 | 3–9 | Not started | | |
 

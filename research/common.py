@@ -167,3 +167,94 @@ def build_panel(df: pd.DataFrame) -> dict:
     panel["sigma20"] = panel["r"].rolling(20, min_periods=20).std()
     panel["sector"] = df.drop_duplicates("ticker").set_index("ticker")["sector"].sort_index()
     return panel
+
+
+# --------------------------------------------------------------------------- point-in-time (Stage 1)
+# When each column becomes usable for a trade at the CLOSE of date t.
+# lag 0 = known just before the 15:30 close of the same day.
+# lag 1 = sentiment for day t is published 07:00 on day t+1, so first usable at the close of t+1.
+AVAILABILITY_LAG = {"sentiment": 1}
+
+
+def tradable(matrix: pd.DataFrame, col: str) -> pd.DataFrame:
+    """Re-stamp a raw date x ticker matrix so row t holds what is usable at the close of t."""
+    return matrix.shift(AVAILABILITY_LAG.get(col, 0))
+
+
+def forward_return(r: pd.DataFrame, h: int = 1) -> pd.DataFrame:
+    """Row t holds the single-day return of day t+h. A position set at close t earns h = 1."""
+    return r.shift(-h)
+
+
+def base_features(P: dict) -> dict:
+    """Tradable (point-in-time) versions of every data column, stamped at the close they can be used.
+
+    Price levels themselves are not signals, so prices enter as returns / bar shape."""
+    C, H, L, V = P["close"], P["high"], P["low"], P["volume"]
+    rng = (H - L).where(H > L)
+    logv = np.log(V)
+    feats = {
+        "ret_1d (r)": P["r"],
+        "overnight gap (g)": P["g"],
+        "intraday move (n)": P["n"],
+        "close location (CLV)": (2 * C - H - L) / rng,
+        "volume vs own 20d avg": logv - logv.shift(1).rolling(20, min_periods=20).mean(),
+        "delivery_pct": P["delivery_pct"],
+    }
+    for c in VENDOR_COLS:
+        feats[c] = tradable(P[c], c)
+    return feats
+
+
+# --------------------------------------------------------------------------- statistics
+def rank_ic(signal: pd.DataFrame, target: pd.DataFrame, min_n: int = 10) -> pd.Series:
+    """Per-date cross-sectional Spearman rank correlation (D15). Returns one value per date."""
+    both = signal.notna() & target.notna()
+    rs = signal.where(both).rank(axis=1)
+    rt = target.where(both).rank(axis=1)
+    rs = rs.sub(rs.mean(axis=1), axis=0)
+    rt = rt.sub(rt.mean(axis=1), axis=0)
+    ic = (rs * rt).sum(axis=1) / np.sqrt((rs ** 2).sum(axis=1) * (rt ** 2).sum(axis=1))
+    return ic[both.sum(axis=1) >= min_n].dropna()
+
+
+def newey_west_t(x, lags: int | None = None) -> float:
+    """t-statistic of the mean of a date-level series with Newey-West (Bartlett) HAC errors.
+    Default bandwidth floor(4 (T/100)^(2/9)); pass lags >= h-1 for overlapping h-day targets."""
+    x = pd.Series(x).dropna().to_numpy(dtype=float)
+    T = len(x)
+    if lags is None:
+        lags = int(np.floor(4 * (T / 100) ** (2 / 9)))
+    e = x - x.mean()
+    s = e @ e / T
+    for k in range(1, lags + 1):
+        s += 2 * (1 - k / (lags + 1)) * (e[k:] @ e[:-k]) / T
+    if s <= 0:                                   # zero-variance series (e.g. a perfect-foresight test)
+        return float(np.sign(x.mean()) * np.inf) if x.mean() != 0 else float("nan")
+    return float(x.mean() / np.sqrt(s / T))
+
+
+def sector_neutral_weights(signal: pd.DataFrame, sector: pd.Series, clip: float = 3.0) -> pd.DataFrame:
+    """Stage 4 recipe: winsorise the cross-sectional z-score at +/-clip, z-score again within each
+    sector (so every sector nets to zero), then scale to gross exposure 1. Missing -> weight 0."""
+    import warnings
+
+    X = signal.to_numpy(dtype=float)
+    sec = sector.reindex(signal.columns).to_numpy()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        Z = (X - np.nanmean(X, 1, keepdims=True)) / np.nanstd(X, 1, ddof=1, keepdims=True)
+        Z = np.clip(Z, -clip, clip)
+        out = np.full_like(Z, np.nan)
+        for s in pd.unique(sec):
+            cols = np.where(sec == s)[0]
+            B = Z[:, cols]
+            out[:, cols] = (B - np.nanmean(B, 1, keepdims=True)) / np.nanstd(B, 1, ddof=1, keepdims=True)
+        gross = np.nansum(np.abs(out), 1, keepdims=True)
+        W = np.where(gross > 0, out / gross, 0.0)
+    return pd.DataFrame(np.nan_to_num(W), index=signal.index, columns=signal.columns)
+
+
+def annualised_sharpe(daily: pd.Series) -> float:
+    daily = pd.Series(daily).dropna()
+    return float(daily.mean() / daily.std() * np.sqrt(252)) if daily.std() > 0 else float("nan")

@@ -14,7 +14,7 @@
 |---|---|---|---|---|
 | D1 | 2026-11-27 | v1 notes are treated as a reference, not a to-do list. Alpha ideas were re-derived from an independent literature search (§2). | Avoid anchoring on one pre-formed plan; v1 contained citation and theory errors (§3). | Done |
 | D2 | 2026-11-27 | Mandatory data-cleaning rules adopted (§1.2): dedupe, STK18 split-adjust, STK11 bad-tick repair, STK17 delisting exit, restore the `date` header (see Q1). | Two corrupted price events create fake −50% / +930% / −90% returns that contaminate every return-based signal. | Adopted |
-| D3 | 2026-11-27 | All preliminary statistics in v1 (ICs, correlations, drift) are marked **stale — recompute after cleaning**. | The STK18 split day is a −50% "move" on 26% delivery — exactly the low-delivery bucket the delivery×return idea relies on. | Pending recompute |
+| D3 | 2026-11-27 | All preliminary statistics in v1 (ICs, correlations, drift) are marked **stale — recompute after cleaning**. | The STK18 split day is a −50% "move" on 26% delivery — exactly the low-delivery bucket the delivery×return idea relies on. | Partly recomputed: drift (Stage 0); same-day vs tradable ICs (Stage 1). Remaining: Stage 2 |
 | D4 | 2026-11-27 | Citation fixes: withdrawn paper removed, wrong title corrected, unverified references flagged (§3, §9). | Every citation in the write-up must survive interview scrutiny. | Done |
 | D5 | 2026-11-27 | Cost-control theory corrected: proportional costs (our 5 bps) → **no-trade band** is the theoretically matched tool. Partial rebalancing (Gârleanu–Pedersen) is the *quadratic*-cost solution and is kept only as a comparator. Smoothing, bands and partial rebalancing are tested as **alternatives, not stacked**. | Classic proportional-cost theory; GP (2013) assumptions; arXiv 2411.07949. | Adopted |
 | D6 | 2026-11-27 | Baseline = **pre-declared** raw 1-day reversal (B0) as the official benchmark. The **worst** of the 22 alphas (by out-of-sample net Sharpe) is also shown, as a reference floor only. | B0 is fixed in advance, so improvements are not inflated by picking the floor after the fact; the worst alpha adds context. (O1, user decision) | Adopted |
@@ -147,6 +147,7 @@ Every theme lists: the **evidence** (year and venue), what it **means for our da
   - V2c — use the part of sentiment **not already explained by price** as a post-news-drift signal.
   
   This is the fair test of the vendor's claim.
+- **Recomputed on cleaned data (Stage 1, 2026-11-28):** same-day IC **+0.682**, tradable IC (h = 2) **−0.007**, t = −1.08. The timing illusion is confirmed.
 - **Alphas:** V2a (direct, legal lag — expected ≈ 0), V2b, V2c. **Confidence:** low-medium.
 
 ### Theme E — Retail flow (v1 Theme E part 2, revised)
