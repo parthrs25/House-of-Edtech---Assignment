@@ -283,6 +283,6 @@ House-of-Edtech---Assignment/        # GitHub repository
 | 3 — Alpha library (22 variants) | **Done — approved at Checkpoint 3** | 2026-11-28 | `research/alphas.py` (registry), `research/stage3_alphas.py`, `research/outputs/stage3/` (report, coverage, signal correlation + chart); all 6 checks PASS |
 | 4 — Portfolio recipe | **Done — approved at Checkpoint 4** | 2026-11-28 | `research/portfolio.py`, `research/stage4_construction.py`, `research/outputs/stage4/` (report, recipe checks, turnover by holding period, Round 1 horizons); all 6 checks PASS |
 | 5 — Backtest engine | **Done — approved** | 2026-11-28 | `research/backtest.py`, `research/stage5_engine.py`, `research/outputs/stage5/stage5_report.md`; engine tests 1–5 + reference check PASS (test 6 in Stage 6) |
-| 6 — Tournament & gates | **Built and tested — awaiting review** (not yet run) | 2026-11-28 | `research/walkforward.py`, `research/stage6_tournament.py`, `research/outputs/stage6/` (report, round calendar, Round 1 selection); 4/4 checks PASS incl. engine test 6 |
+| 6 — Tournament & gates | **Built and tested — approved** (not yet run) | 2026-11-28 | `research/walkforward.py`, `research/stage6_tournament.py`, `research/outputs/stage6/` (report, round calendar, Round 1 selection); 4/4 checks PASS incl. engine test 6 |
 | 7–9 | Not started | | |
 
