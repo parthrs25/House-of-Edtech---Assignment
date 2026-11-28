@@ -1,6 +1,6 @@
 # Frozen Rule Set — Task 2 Strategy
 
-> **Status: PROPOSED — awaiting approval.** Once approved, the commit that marks it FROZEN is the timestamp proving the rules existed before any exam-month result. After the 23-round run, nothing in sections 1–10 may change; any change is a new entry in `research/trial_ledger.csv`, counts toward the deflated Sharpe, and is reported in the write-up (D18).
+> **Status: FROZEN on 2026-11-28 (approved by the user).** This commit is the timestamp proving the rules existed before any exam-month result. After the 23-round run, nothing in sections 1–10 may change; any change is a new entry in `research/trial_ledger.csv`, counts toward the deflated Sharpe, and is reported in the write-up (D18).
 > Details and reasons: `docs/pipeline.md` and `docs/research_notes.md` (D-numbers below).
 
 ## 1. Data and timing

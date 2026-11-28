@@ -280,6 +280,6 @@ House-of-Edtech---Assignment/        # GitHub repository
 | 4 — Portfolio recipe | **Done — approved at Checkpoint 4** | 2026-11-28 | `research/portfolio.py`, `research/stage4_construction.py`, `research/outputs/stage4/` (report, recipe checks, turnover by holding period, Round 1 horizons); all 6 checks PASS |
 | 5 — Backtest engine | **Done — approved** | 2026-11-28 | `research/backtest.py`, `research/stage5_engine.py`, `research/outputs/stage5/stage5_report.md`; engine tests 1–5 + reference check PASS (test 6 in Stage 6) |
 | 6 — Tournament & gates | **Built and tested — approved** (runs with Stage 7) | 2026-11-28 | `research/walkforward.py`, `research/stage6_tournament.py`, `research/outputs/stage6/` (report, round calendar, Round 1 selection); 4/4 checks PASS incl. engine test 6 |
-| 7 — Combining & frozen rules | **Built and tested — awaiting approval of `docs/frozen_rules.md`** (not yet run) | 2026-11-28 | `research/walkforward.py`, `research/stage7_combine.py`, `research/outputs/stage7/stage7_report.md`, `docs/frozen_rules.md`; 5/5 checks PASS |
+| 7 — Combining & frozen rules | **Done — rules FROZEN 2026-11-28** | 2026-11-28 | `research/walkforward.py`, `research/stage7_combine.py`, `research/outputs/stage7/stage7_report.md`, `docs/frozen_rules.md`; 5/5 checks PASS |
 | 8–9 | Not started | | |
 
