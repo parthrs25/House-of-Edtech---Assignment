@@ -14,7 +14,7 @@ import pandas as pd
 
 from backtest import run_backtest
 from common import newey_west_t, rank_ic, xs_residual
-from portfolio import HORIZONS, hold, horizon_ic_cache, natural_horizon, target_weights
+from portfolio import HORIZONS, hold, horizon_ic_cache, natural_horizon, neutralise, target_weights
 
 # ----------------------------------------------------------------------------- frozen settings (§1.1)
 FIRST_EXAM = "2024-01"
@@ -146,3 +146,35 @@ def select(pre: dict, rnd: dict) -> dict:
     return {"round": rnd["exam_month"], "admitted": admitted,
             "h": {k: natural_horizon(pre["cache"][k], dates, s, e)[0] for k in admitted},
             "log": pd.DataFrame(log).set_index("alpha"), "scores": scores}
+
+
+# ----------------------------------------------------------------------------- Stage 7: combine & assemble
+def combine(pre: dict, picks: dict[str, int]) -> pd.DataFrame:
+    """Equal-weight average of the admitted alphas' books, each held for its own h*, then re-neutralised
+    to sector- and dollar-neutral with gross 1. Opposite trades between alphas cancel before trading.
+    No admitted alpha -> an empty book (no positions)."""
+    if not picks:
+        return pd.DataFrame(0.0, index=pre["dates"], columns=pre["r"].columns)
+    book = sum(pre["books"][(k, h)] for k, h in picks.items()) / len(picks)
+    return neutralise(book, pre["sector"], pre["holdable"])
+
+
+def assemble(pre: dict, rounds: list[dict], picks_by_round: list[dict[str, int]]) -> pd.DataFrame:
+    """Stitch the monthly choices into ONE book: during each exam month, hold that round's combined book.
+    The engine then charges every change, including switches between months (positions carry over)."""
+    W = pd.DataFrame(0.0, index=pre["dates"], columns=pre["r"].columns)
+    for rnd, picks in zip(rounds, picks_by_round):
+        exam = slice(rnd["exam_start"], rnd["exam_end"])
+        W.loc[exam] = combine(pre, picks).loc[exam].to_numpy()
+    return W
+
+
+def ledger_rows(sel: dict) -> list[dict]:
+    """Trial ledger (D14): every alpha x practice test the round considered, with the round's decision."""
+    rows = []
+    for k, blocks in sel["scores"].items():
+        decision = sel["log"].loc[k, "decision"] if k in sel["log"].index else ""
+        for b in blocks:
+            rows.append({"round": sel["round"], "alpha": k, "practice test": b["block"], "holding days": b["h"],
+                         "practice net Sharpe": b["sharpe"], "practice IC": b["ic"], "decision": decision})
+    return rows

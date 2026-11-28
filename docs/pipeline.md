@@ -198,24 +198,20 @@ Identical transformation for every alpha:
 
 ---
 
-### Stage 7 — Cost-Aware Optimization of the Top-3 (inside each round, practice tests only)
-- **7a — Cost-Control Bake-Off per Admitted Alpha (Alternatives, NOT Stacked):**
-  1. **No-Trade Band** ($\tau$, 3-point grid): keep $w^{\text{pre}}$ unless $|w^{\text{target}} - w^{\text{pre}}| > \tau$, then re-impose dollar & sector neutrality *(primary proportional-cost control)*.
-  2. **Partial Rebalancing** ($\lambda \in \{1.0, 0.5, 0.25\}$): $w_t = (1-\lambda) w^{\text{pre}}_t + \lambda w^{\text{target}}_t$, re-neutralized.
-  3. **Overlapping Horizon Tranches** ($1/h^*$).
-  - *Selection rule (fixed, applied automatically):* choose the **simplest option whose practice-test score is within 10% of the best**. Simplicity order: no control < tranches < partial rebalancing < no-trade band; within a method, the least aggressive setting.
-- **7b — Multi-Alpha Combination (Internal Trade Crossing):**
-  - Default = **equal weight** of standardized admitted signals (combined *before* portfolio construction so opposing trades net out internally; explicitly quantify the turnover saved via crossing).
-  - Comparator = practice-test IC weights **shrunk ≥ 50% toward equal weight**; adopt only if better on the practice tests by the same 10% rule.
-- **7c — Causal Decay Gate (`V1b`):** If `V1` is admitted, use the pre-declared fixed 60-day causal IC gate (report 40d/120d as sensitivity only, never selected).
-- Log every Stage 7 trial to `research/trial_ledger.csv`. **Freeze all rules** (§1.1 settings, gates, grids, selection rules) **before launching the 23-round run.**
+### Stage 7 — Combining the Admitted Alphas (simplified 2026-11-28, D33)
+- **Combine:** equal-weight average of the admitted alphas' books, each held for its own $h^*$ (the Stage 4 tranches are the cost control), re-neutralised to sector- and dollar-neutral with gross 1. Opposite positions between alphas cancel before trading (2023 example: 26% less trading than two separate books).
+- **Removed as approved:** the no-trade-band / partial-rebalancing bake-off and the IC-weighted comparator. Each was another choice made on noisy 2-month practice tests (pure noise reaches about ±5 Sharpe on one block), so they added overfitting risk and code for little expected gain. V1b's 60-day gate stays inside the alpha itself; V1a and V1b compete in the tournament like any other pair.
+- **Assemble:** stitch each round's combined book into its exam month — one continuous book; switches between months are charged by the engine.
+- **Trial ledger:** every alpha × practice test of every round is logged to `research/trial_ledger.csv` (D14).
+- **Implementation:** `research/walkforward.py` (`combine`, `assemble`, `ledger_rows`); checks in `research/stage7_combine.py` (structure and turnover only, no profit).
+- **Freeze:** the complete rule set and the declared comparison lines are in **`docs/frozen_rules.md`**.
 - **Checkpoint 6:** Approve the frozen rule set, then launch the 23-round run **once**.
 
 ---
 
 ### Stage 8 — Stitched Out-of-Sample Evaluation (Jan 2024 → Nov 2025) + Robustness & Stress Tests
 - **Core Out-of-Sample Results & Statistical Integrity:**
-  - Gross & Net Sharpe, daily turnover, drawdown, and yearly table (`2024 / 2025`) on the **23 stitched exam months**, compared with `B0` and the **worst alpha** on the same months.
+  - Gross & Net Sharpe, daily turnover, drawdown, and yearly table (`2024 / 2025`) on the **23 stitched exam months**, compared with `B0`, the **worst alpha**, and **Option B** (Round 1's fixed blend, V1a + F4b) on the same months — all declared before the run in `docs/frozen_rules.md`.
   - Block-bootstrap Sharpe CI and **Deflated Sharpe Ratio (DSR)** using the total trial count $N$ from `research/trial_ledger.csv`.
   - **"Who got picked" table:** in how many of the 23 rounds each alpha was selected, and when alphas entered or left (e.g., whether `analyst_rev` drops out in 2025).
   - **In-sample vs. out-of-sample gap:** the same procedure's full-sample in-sample Sharpe next to its stitched out-of-sample Sharpe (an overfitting gauge).
@@ -283,6 +279,7 @@ House-of-Edtech---Assignment/        # GitHub repository
 | 3 — Alpha library (22 variants) | **Done — approved at Checkpoint 3** | 2026-11-28 | `research/alphas.py` (registry), `research/stage3_alphas.py`, `research/outputs/stage3/` (report, coverage, signal correlation + chart); all 6 checks PASS |
 | 4 — Portfolio recipe | **Done — approved at Checkpoint 4** | 2026-11-28 | `research/portfolio.py`, `research/stage4_construction.py`, `research/outputs/stage4/` (report, recipe checks, turnover by holding period, Round 1 horizons); all 6 checks PASS |
 | 5 — Backtest engine | **Done — approved** | 2026-11-28 | `research/backtest.py`, `research/stage5_engine.py`, `research/outputs/stage5/stage5_report.md`; engine tests 1–5 + reference check PASS (test 6 in Stage 6) |
-| 6 — Tournament & gates | **Built and tested — approved** (not yet run) | 2026-11-28 | `research/walkforward.py`, `research/stage6_tournament.py`, `research/outputs/stage6/` (report, round calendar, Round 1 selection); 4/4 checks PASS incl. engine test 6 |
-| 7–9 | Not started | | |
+| 6 — Tournament & gates | **Built and tested — approved** (runs with Stage 7) | 2026-11-28 | `research/walkforward.py`, `research/stage6_tournament.py`, `research/outputs/stage6/` (report, round calendar, Round 1 selection); 4/4 checks PASS incl. engine test 6 |
+| 7 — Combining & frozen rules | **Built and tested — awaiting approval of `docs/frozen_rules.md`** (not yet run) | 2026-11-28 | `research/walkforward.py`, `research/stage7_combine.py`, `research/outputs/stage7/stage7_report.md`, `docs/frozen_rules.md`; 5/5 checks PASS |
+| 8–9 | Not started | | |
 
