@@ -180,6 +180,7 @@ Identical transformation for every alpha:
   4. Transaction cost scales strictly linearly with the `cost_bps` input.
   5. `STK17` delisting exit is charged exactly once, with 0 weight & 0 PnL thereafter.
   6. **Walk-forward leakage test:** for every round, assert that no data dated in the exam month or later (nor inside the boundary gap) is used to make that round's choices.
+- **Implementation:** `research/backtest.py` (`run_backtest`, `metrics`, `yearly`, `sharpe_ci`); tests in `research/stage5_engine.py`, run on artificial books only (perfect foresight, random, constant) — no alpha profit is computed before the walk-forward. Tests 1–5 plus a check that the fast engine equals a slow step-by-step reference. **Test 6 runs in Stage 6**, because it needs the walk-forward loop.
 - **Checkpoint 4:** Confirm all 6 unit tests pass.
 
 ---
@@ -267,6 +268,7 @@ House-of-Edtech---Assignment/        # GitHub repository
 | ID | Date | Proposal | Status |
 |---|---|---|---|
 | P1 | 2026-11-28 | Extra analyses: sector-wise trend charts; sentiment stability vs. price stability; persistent "always growing" trends; unstable / daily-changing markets; week-by-week view; steady weekly growth (e.g. +2% every week) | **Resolved 2026-11-28 (D23).** Added: trend alphas F6a/F6b (Stage 3), sector-trend / market-volatility / weekly charts (Stage 0), sentiment "jumpiness" check (Stage 2). Unstable markets are covered by Stage 8 stress test 3. Rejected: calendar patterns (they cancel in a dollar-neutral book, and the synthetic calendar has none). |
+| P2 | 2026-11-28 | Stress test #6: a short-borrowing fee (SLB / futures) charged on the short side over a range of annual rates | **Deferred to Stage 8** (user decision) — decide there together with the other stress tests |
 
 ---
 
@@ -278,6 +280,7 @@ House-of-Edtech---Assignment/        # GitHub repository
 | 1 — Point-in-time & leakage tests | **Done — approved at Checkpoint 1** | 2026-11-28 | `research/stage1_pit.py`, `research/outputs/stage1/` (report, IC timing table, null bands, 2 charts); all 4 leakage tests PASS |
 | 2 — Signal audit (Task 1) | **Done — approved at Checkpoint 2** | 2026-11-28 | `research/stage2_audit.py`, `research/outputs/stage2/` (report, 9 CSV tables, 2 charts). Provisional verdicts: sentiment and retail_flow **do not pay**; analyst_rev **conditional** |
 | 3 — Alpha library (22 variants) | **Done — approved at Checkpoint 3** | 2026-11-28 | `research/alphas.py` (registry), `research/stage3_alphas.py`, `research/outputs/stage3/` (report, coverage, signal correlation + chart); all 6 checks PASS |
-| 4 — Portfolio recipe | **Done — awaiting Checkpoint 4 review** | 2026-11-28 | `research/portfolio.py`, `research/stage4_construction.py`, `research/outputs/stage4/` (report, recipe checks, turnover by holding period, Round 1 horizons); all 6 checks PASS |
-| 5–9 | Not started | | |
+| 4 — Portfolio recipe | **Done — approved at Checkpoint 4** | 2026-11-28 | `research/portfolio.py`, `research/stage4_construction.py`, `research/outputs/stage4/` (report, recipe checks, turnover by holding period, Round 1 horizons); all 6 checks PASS |
+| 5 — Backtest engine | **Done — awaiting Checkpoint 5 review** | 2026-11-28 | `research/backtest.py`, `research/stage5_engine.py`, `research/outputs/stage5/stage5_report.md`; engine tests 1–5 + reference check PASS (test 6 in Stage 6) |
+| 6–9 | Not started | | |
 
