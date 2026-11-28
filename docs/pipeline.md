@@ -179,7 +179,7 @@ Identical transformation for every alpha:
   3. Constant weights → turnover comes strictly from return drift only.
   4. Transaction cost scales strictly linearly with the `cost_bps` input.
   5. `STK17` delisting exit is charged exactly once, with 0 weight & 0 PnL thereafter.
-  6. **Walk-forward leakage test:** for every round, assert that no data dated in the exam month or later (nor inside the boundary gap) is used to make that round's choices.
+  6. **Walk-forward leakage test:** for every round, assert that no data dated in the exam month or later (nor inside the boundary gap) is used to make that round's choices. *(Runs in Stage 6, where the loop exists: PASS.)*
 - **Implementation:** `research/backtest.py` (`run_backtest`, `metrics`, `yearly`, `sharpe_ci`); tests in `research/stage5_engine.py`, run on artificial books only (perfect foresight, random, constant) — no alpha profit is computed before the walk-forward. Tests 1–5 plus a check that the fast engine equals a slow step-by-step reference. **Test 6 runs in Stage 6**, because it needs the walk-forward loop.
 - **Checkpoint 4:** Confirm all 6 unit tests pass.
 
@@ -188,11 +188,12 @@ Identical transformation for every alpha:
 ### Stage 6 — Practice-Test Tournament & Uniqueness Gates (inside each round)
 - In every round, score all 22 variants on the **3 practice tests** using Stage 4 construction + the Stage 5 engine; log every run to `research/trial_ledger.csv`.
 - Rank by **mean practice-test net Sharpe** and admit at most **Top-$K$ ($K = 3$)** alphas passing **all four gates**:
-  - **G1:** Beats baseline `B0` on practice-test net Sharpe.
+  - **G1:** Practice-test net Sharpe above `B0`'s **and above 0** (never trade an alpha that loses money after costs in practice; tightened 2026-11-28, D32). A practice test with no trading counts as Sharpe 0.
   - **G2:** Positive rank IC in **at least 2 of the 3** practice tests.
   - **G3 (Uniqueness):** Residual rank IC on the learning window, after cross-sectionally regressing out `B0`, `F1` and previously admitted alphas, has Newey–West $t > 2.0$. *(For F1 itself, regress out `B0` only.)*
   - **G4 (Low Redundancy):** Pairwise signal correlation with all already-admitted alphas `< 0.50`.
 - **Fewer than 3 pass:** trade only those that pass. **None pass:** hold no positions that month (close existing ones at cost).
+- **Implementation:** `research/walkforward.py` (`make_rounds`, `precompute`, `practice_scores`, `select`); checks in `research/stage6_tournament.py` — round calendar, structural checks, engine test 6 (Rounds 1, 12, 23 unchanged under a scrambled future) and a Round 1 worked example. **The 23-round run is launched once, after Stage 7's rules are added and the full rule set is frozen (Checkpoint 6).**
 - **Checkpoint 5:** *Before the run* — approve the rules (gates, $K$, ranking metric). *After the run* — review the "who got picked" table. **No hand-picking of alphas**: picking winners after seeing results is looking at the answer sheet.
 
 ---
@@ -281,6 +282,7 @@ House-of-Edtech---Assignment/        # GitHub repository
 | 2 — Signal audit (Task 1) | **Done — approved at Checkpoint 2** | 2026-11-28 | `research/stage2_audit.py`, `research/outputs/stage2/` (report, 9 CSV tables, 2 charts). Provisional verdicts: sentiment and retail_flow **do not pay**; analyst_rev **conditional** |
 | 3 — Alpha library (22 variants) | **Done — approved at Checkpoint 3** | 2026-11-28 | `research/alphas.py` (registry), `research/stage3_alphas.py`, `research/outputs/stage3/` (report, coverage, signal correlation + chart); all 6 checks PASS |
 | 4 — Portfolio recipe | **Done — approved at Checkpoint 4** | 2026-11-28 | `research/portfolio.py`, `research/stage4_construction.py`, `research/outputs/stage4/` (report, recipe checks, turnover by holding period, Round 1 horizons); all 6 checks PASS |
-| 5 — Backtest engine | **Done — awaiting Checkpoint 5 review** | 2026-11-28 | `research/backtest.py`, `research/stage5_engine.py`, `research/outputs/stage5/stage5_report.md`; engine tests 1–5 + reference check PASS (test 6 in Stage 6) |
-| 6–9 | Not started | | |
+| 5 — Backtest engine | **Done — approved** | 2026-11-28 | `research/backtest.py`, `research/stage5_engine.py`, `research/outputs/stage5/stage5_report.md`; engine tests 1–5 + reference check PASS (test 6 in Stage 6) |
+| 6 — Tournament & gates | **Built and tested — awaiting review** (not yet run) | 2026-11-28 | `research/walkforward.py`, `research/stage6_tournament.py`, `research/outputs/stage6/` (report, round calendar, Round 1 selection); 4/4 checks PASS incl. engine test 6 |
+| 7–9 | Not started | | |
 
