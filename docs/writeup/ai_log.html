@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI log — Parth Raj Singh</title>
+<style>
+  @page { size: A4; margin: 12mm 14mm; }
+  body { background:#ffffff; color:#191919; font-family:"DejaVu Sans", Arial, sans-serif; font-size:8.4pt; line-height:1.3; margin:0; }
+  h1 { font-size:11pt; margin:0 0 4px 0; }
+  h2 { font-size:8.8pt; margin:5px 0 2px 0; color:#1757ac; }
+  p, li { margin:0 0 2px 0; }
+  ul { margin:0; padding-left:14px; }
+</style>
+</head>
+<body>
+<h1>AI log — Parth Raj Singh</h1>
+<h2>Tools</h2>
+<ul>
+  <li><b>Claude Code</b> (Anthropic's AI coding assistant, in a cloud session on my GitHub repo): literature search, data checks, documentation, and all submitted code.</li>
+  <li><b>Antigravity</b> (AI coding tool): a separate parallel version. I compared its results table once and used nothing from it.</li>
+</ul>
+<h2>Main prompts</h2>
+<ul>
+  <li>"Design the whole pipeline; research recent quant papers; use my notes only as a reference." · "Explain in easy English."</li>
+  <li>"I think these problems exist because this is panel data, what do you think?" · "Review my own pipeline document."</li>
+  <li>"Should we add weekly analysis and steady-growth trends?" · "Are we genuinely on track for Task 2? No sugar coating."</li>
+  <li>"Run the 23 months once." · "Write code.py; propose Task 3 options."</li>
+</ul>
+<h2>What I changed or decided</h2>
+<ul>
+  <li>Rejected the AI's single locked 2025 test; proposed nested walk-forward validation instead (the AI adapted it to a 12-month warm-up).</li>
+  <li>Corrected the AI: the <i>xdate</i> header was my own accidental edit, not a vendor error. My panel-data point led to per-day ICs with Newey–West t-stats.</li>
+  <li>My steady-trend idea became a tested alpha. I chose monthly re-selection as the strategy, froze the rules in git before the single run, and refused any tuning after seeing the results.</li>
+  <li>Checkpoint reviews fixed AI errors: a verdict rule that rated <i>analyst_rev</i> "pay", a luck-adjusted Sharpe method that overstated luck (1% → 72%), an overstated turnover-saving claim, and a stress-test sentence contradicting its numbers.</li>
+  <li>Picked the Task 3 idea (power demand) from the AI's options and asked for it to be strengthened.</li>
+</ul>
+</body>
+</html>

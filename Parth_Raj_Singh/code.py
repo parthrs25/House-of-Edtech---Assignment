@@ -454,6 +454,13 @@ print(f"Maximum drawdown            {m['max drawdown']:.1%};  profitable days {m
 print(f"Break-even cost             {m['break-even bps']:.1f} bps per rupee traded")
 for y, g in res.groupby(res.index.year):
     print(f"  {y}: Sharpe before costs {sharpe(g['gross']):+.2f}, after costs {sharpe(g['net']):+.2f}")
+wealth = (1 + res["net"]).cumprod()
+trough = (1 - wealth / wealth.cummax()).idxmax()
+peak = wealth.loc[:trough].idxmax()
+back = wealth.loc[trough:][wealth.loc[trough:] >= wealth.loc[peak]]
+print(f"Worst drop: {peak.date()} -> {trough.date()}, recovered {back.index[0].date() if len(back) else 'not yet'}")
+counts = pd.Series([k for pk in picks for k in pk]).value_counts()
+print("Months each alpha was traded (of 23): " + ", ".join(f"{k} {v}" for k, v in counts.items()))
 
 lines = {"Strategy": res, "B0 baseline": run([{"B0": 1}] * len(rounds)),
          "Option B (Round 1 blend, fixed)": run([picks[0]] * len(rounds))}
