@@ -13,7 +13,7 @@
 | ID | Date | Decision / change | Why | Status |
 |---|---|---|---|---|
 | D1 | 2026-11-27 | v1 notes are treated as a reference, not a to-do list. Alpha ideas were re-derived from an independent literature search (§2). | Avoid anchoring on one pre-formed plan; v1 contained citation and theory errors (§3). | Done |
-| D2 | 2026-11-27 | Mandatory data-cleaning rules adopted (§1.2): dedupe, STK18 split-adjust, STK11 bad-tick repair, STK17 delisting exit, rename `xdate` → `date`. | Two corrupted price events create fake −50% / +930% / −90% returns that contaminate every return-based signal. | Adopted |
+| D2 | 2026-11-27 | Mandatory data-cleaning rules adopted (§1.2): dedupe, STK18 split-adjust, STK11 bad-tick repair, STK17 delisting exit, restore the `date` header (see Q1). | Two corrupted price events create fake −50% / +930% / −90% returns that contaminate every return-based signal. | Adopted |
 | D3 | 2026-11-27 | All preliminary statistics in v1 (ICs, correlations, drift) are marked **stale — recompute after cleaning**. | The STK18 split day is a −50% "move" on 26% delivery — exactly the low-delivery bucket the delivery×return idea relies on. | Pending recompute |
 | D4 | 2026-11-27 | Citation fixes: withdrawn paper removed, wrong title corrected, unverified references flagged (§3, §9). | Every citation in the write-up must survive interview scrutiny. | Done |
 | D5 | 2026-11-27 | Cost-control theory corrected: proportional costs (our 5 bps) → **no-trade band** is the theoretically matched tool. Partial rebalancing (Gârleanu–Pedersen) is the *quadratic*-cost solution and is kept only as a comparator. Smoothing, bands and partial rebalancing are tested as **alternatives, not stacked**. | Classic proportional-cost theory; GP (2013) assumptions; arXiv 2411.07949. | Adopted |
@@ -28,9 +28,12 @@
 | D14 | 2026-11-27 | Every backtest run is appended to a trial ledger; the final strategy reports a deflated Sharpe ratio using the ledger's trial count. | Multiple-testing control and audit trail. | Adopted |
 | D15 | 2026-11-27 | Treat the file as an **unbalanced long panel** keyed by (`date`, `ticker`). Primary statistic = **per-date cross-sectional rank IC**; inference on the 744-day IC series (Fama–MacBeth style, Newey–West for overlapping horizons). Pooled-row correlations and t = IC·√N are never used. Clean *before* any cross-sectional operation. | One bad cell contaminates both its stock's time series and its day's cross-section. Pooled Pearson doubles on raw data (0.067 vs 0.031 clean) while per-date rank IC barely moves (0.0298 vs 0.0295). Rows on the same date are not independent. (§1.3) | Proposed |
 | D16 | 2026-11-27 | Working assumption: the panel is **synthetic, with deliberately planted data errors** (one of each type). Data hygiene is reported as a Task 1 finding, and the "real money" verdict carries a synthetic-data caveat. | Gaussian returns (excess kurtosis 0.16), only 2 days with an absolute return above 8% in 29,549 stock-days, vendor columns exactly N(0,1), perfectly balanced 8 stocks per sector. (§1.3) | Proposed |
-| D17 | 2026-11-27 | Walk-forward warm-up = **12 months** (first test month Jan 2024), not 2 months. | The strongest signal's per-date rank IC has daily std 0.156, so its t-stat after 2 / 6 / 12 months of training is 1.2 / 2.1 / 3.0. Shorter warm-ups select alphas on noise. | Proposed — awaiting confirmation |
+| D17 | 2026-11-27 | Walk-forward warm-up = **12 months** (first test month Jan 2024), not 2 months. | The strongest signal's per-date rank IC has daily std 0.156, so its t-stat after 2 / 6 / 12 months of training is 1.2 / 2.1 / 3.0. Shorter warm-ups select alphas on noise. | Adopted (approved 2026-11-28) |
 | D18 | 2026-11-27 | Walk-forward settings (warm-up, fold length, inner blocks, purge, K = 3, gates) are **frozen before the first run**. Any later change is a new ledger entry and counts toward the deflated Sharpe. | Nested CV removes selection bias *inside* the loop, but not researcher choices *outside* it (e.g. re-running with a different warm-up until the result looks good). | Adopted |
 | D19 | 2026-11-27 | Scope = **all 20** pre-registered variants (O3). Tournament ranking = **net Sharpe at each alpha's natural horizon** $h^*$ (O4), scored on inner-validation blocks. | User decisions. V1–V3 are needed for the Task 1 verdict anyway; the natural horizon is fair to slow signals. | Adopted |
+| D20 | 2026-11-28 | The step-by-step operational plan lives in `docs/pipeline.md` (the user's pipeline, updated after review). This file keeps the evidence and the decisions. | One place for "how", one for "why". | Adopted |
+| D21 | 2026-11-28 | If fewer than 3 alphas pass the gates in a round, trade only those that pass; if none pass, hold no positions that month. Plateau choice is a fixed rule: the simplest setting within 10% of the best practice-test score. | The walk-forward loop must be fully defined before its first run (D18); no human judgment inside the loop. | Proposed — confirm at Checkpoint 6 |
+| D22 | 2026-11-28 | The `xdate` header was an accidental local edit by the user, not a vendor-data problem; header restored to `date`. | Correct the record (Q1). | Done |
 
 ---
 
@@ -52,7 +55,7 @@ Scan performed 2026-11-27 on the raw file (29,831 rows).
 
 | # | Issue | Evidence | Cleaning rule |
 |---|---|---|---|
-| Q1 | Header names the date column `xdate` | First line of `data.csv` | Rename to `date` on load. |
+| Q1 | The repo copy's header read `xdate` — an **accidental local edit**, not a vendor problem (corrected 2026-11-28) | The vendor's original header is `date` | Header restored to `date` in the repo; code accepts either name. |
 | Q2 | **42 exact duplicate rows** (28 tickers affected; e.g. STK19 has 754 rows for 750 dates) | `df.duplicated().sum() == 42` | Drop exact duplicates; assert `(date, ticker)` is unique afterwards. |
 | Q3 | **STK11 bad tick, 2025-01-14**: close = 6907.42 while O/H/L = 672.49 / 692.42 / 670.86 | Close lies outside [low, high]; implied return +930% then −90% next day; 6907.42 / 10 = 690.74 fits the bar | Repair close to 690.74 (÷10). Generic rule: flag any close outside [low, high]. |
 | Q4 | **STK18 unadjusted 1:2 split, 2024-02-01**: prev close 6666.68 → open 3337.87 (ratio 1.997); volume roughly doubles afterwards | Gap ≈ −50% with no reversal | Divide O/H/L/C before 2024-02-01 by 2, multiply volume by 2 (`delivery_pct` is a ratio, so unchanged). Generic rule: flag overnight gaps ≈ −(1 − 1/k), k ∈ {2, 3, 4, 5, 10}, that do not revert. |
@@ -74,7 +77,7 @@ Scan performed 2026-11-27 on the raw file (29,831 rows).
 | Q5 STK17 ends early | Yes | An *unbalanced* panel. The cause is a delisting event, which brings survivorship handling. |
 | Q4 STK18 split | No | A corporate action. It would exist in a single-stock series too. |
 | Q3 STK11 bad tick | No | A single-cell entry error (close × 10, O/H/L fine). |
-| Q1 `xdate` header | No | A naming quirk. |
+| Q1 `xdate` header | No | An accidental local edit, not part of the vendor file. |
 
 **Why the panel structure matters anyway:**
 1. **Two-way contamination.** A bad cell poisons its stock's *time series* (returns, 20-day vol and rolling stats for weeks) **and** that day's *cross-section*. Example: STK11's fake +930% would inflate the PHARMA sector mean that day by ~+116%, corrupting the sector-residual return of all 7 PHARMA peers.
@@ -93,6 +96,7 @@ Scan performed 2026-11-27 on the raw file (29,831 rows).
 - Only 2 stock-days have an absolute return above 8%, out of 29,549.
 - `sentiment`, `analyst_rev` and `retail_flow` are each mean ≈ 0, std ≈ 1, skew ≈ 0, excess kurtosis ≈ 0.
 - Exactly 8 stocks per sector.
+- The calendar is every weekday, **including NSE holidays** (26 Jan, 15 Aug and 25 Dec are all present).
 - Every error type appears exactly once, against otherwise pristine data.
 
 Conclusion: the errors look **deliberately planted** to test data hygiene, not like by-products of the panel format.
@@ -411,12 +415,14 @@ trade            : month m_k out of sample; positions roll into month m_k+1
   - `code.py` — Stages 0–8 condensed, runs top to bottom on `data.csv`;
   - `ai_log.pdf` — ≤ ½ page.
 
-**Proposed repository layout**
+**Repository layout** (full version in `docs/pipeline.md` §3)
 ```
 Assignment_Brief.pdf, data.csv
+docs/pipeline.md                ← step-by-step operational plan
 docs/research_notes.md          ← this file (decisions, evidence, pre-registration)
+docs/ai_log_draft.md            ← running AI prompt/change log
 research/                       ← exploratory scripts + trial_ledger.csv (not submitted)
-submission/<Full_Name>/         ← code.py, writeup.pdf, ai_log.pdf
+<Full_Name>/                    ← code.py, writeup.pdf, ai_log.pdf
 ```
 
 ---
@@ -440,7 +446,8 @@ submission/<Full_Name>/         ← code.py, writeup.pdf, ai_log.pdf
 | O2 | Validation design | Nested expanding-window walk-forward — D7, §6.1 | Resolved 2026-11-27 |
 | O3 | Scope | All 20 variants — D19 | Resolved 2026-11-27 |
 | O4 | Tournament ranking metric | Net Sharpe at the natural horizon $h^*$ — D19 | Resolved 2026-11-27 |
-| O5 | Walk-forward parameters | 12-month warm-up (D17), monthly folds, 3 × 2-month inner blocks, purge $h^*$ days, expanding window | Awaiting confirmation |
+| O5 | Walk-forward parameters | 12-month warm-up (D17), monthly folds, 3 × 2-month inner blocks, purge $h^*$ days, expanding window | Resolved 2026-11-28 — frozen in `docs/pipeline.md` §1.1 |
+| O6 | User proposal P1 (extra analyses) | See `docs/pipeline.md` §4 | Under review |
 
 ---
 
