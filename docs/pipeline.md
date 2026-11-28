@@ -157,6 +157,12 @@ Identical transformation for every alpha:
 2. Compute a **sector-neutral** z-score within each of the 5 sectors (strictly guarantees $\sum_{i \in s} w_i = 0$ and $\sum_i w_i = 0$).
 3. Normalize to **gross exposure = 1.0**: $w_{i,t} = z_{i,t} / \sum_j |z_{j,t}|$ (₹0.50 long + ₹0.50 short per ₹1 gross book).
 4. Hold each alpha at its **natural horizon** $h^* \in \{1, 3, 5, 10\}$, **estimated from IC decay on each round's learning window only**, via **overlapping $1/h^*$ tranches** (fair to medium/slow alphas without per-alpha overfitting).
+5. Close positions in stocks that cannot be held overnight (STK17 from its exit close onward), re-impose sector and dollar neutrality, and scale back to gross 1.
+
+- **Implementation:** `research/portfolio.py` — `target_weights`, `hold`, `neutralise`, `daily_turnover`, `natural_horizon`; `common.build_panel` adds a `holdable` flag.
+- **$h^*$ rule (fixed):** on the learning window only, Newey–West t of the IC against the next 1, 3, 5 and 10 days, using only stamps whose returns are complete inside the window (purge); take the **longest** horizon whose t is within 10% of the best positive one (cheaper to trade); no positive evidence → $h^* = 1$.
+- **Turnover is reported per rupee invested** (book rescaled to gross 1 each day). Five-day tranches roughly halve turnover for fast signals; Sharpe and break-even cost do not depend on this scaling.
+- **Checkpoint 4 checks:** dollar- and sector-neutral, gross exactly 1, nothing held in non-holdable stocks (all 88 books); books and Round 1 $h^*$ unchanged when the future is scrambled.
 
 ---
 
@@ -271,6 +277,7 @@ House-of-Edtech---Assignment/        # GitHub repository
 | 0 — Ingest, EDA & cleaning | **Done — approved at Checkpoint 0** | 2026-11-28 | `research/common.py` (reusable cleaning), `research/stage0_eda.py`, `research/outputs/stage0/` (report, cleaning log, 4 charts) |
 | 1 — Point-in-time & leakage tests | **Done — approved at Checkpoint 1** | 2026-11-28 | `research/stage1_pit.py`, `research/outputs/stage1/` (report, IC timing table, null bands, 2 charts); all 4 leakage tests PASS |
 | 2 — Signal audit (Task 1) | **Done — approved at Checkpoint 2** | 2026-11-28 | `research/stage2_audit.py`, `research/outputs/stage2/` (report, 9 CSV tables, 2 charts). Provisional verdicts: sentiment and retail_flow **do not pay**; analyst_rev **conditional** |
-| 3 — Alpha library (22 variants) | **Done — awaiting Checkpoint 3 review** | 2026-11-28 | `research/alphas.py` (registry), `research/stage3_alphas.py`, `research/outputs/stage3/` (report, coverage, signal correlation + chart); all 6 checks PASS |
-| 4–9 | Not started | | |
+| 3 — Alpha library (22 variants) | **Done — approved at Checkpoint 3** | 2026-11-28 | `research/alphas.py` (registry), `research/stage3_alphas.py`, `research/outputs/stage3/` (report, coverage, signal correlation + chart); all 6 checks PASS |
+| 4 — Portfolio recipe | **Done — awaiting Checkpoint 4 review** | 2026-11-28 | `research/portfolio.py`, `research/stage4_construction.py`, `research/outputs/stage4/` (report, recipe checks, turnover by holding period, Round 1 horizons); all 6 checks PASS |
+| 5–9 | Not started | | |
 

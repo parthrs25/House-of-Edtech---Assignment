@@ -166,6 +166,15 @@ def build_panel(df: pd.DataFrame) -> dict:
     panel["n"] = C / O - 1.0
     panel["sigma20"] = panel["r"].rolling(20, min_periods=20).std()
     panel["sector"] = df.drop_duplicates("ticker").set_index("ticker")["sector"].sort_index()
+    # holdable[t] = a position may be carried from the close of t to the close of t+1.
+    # A ticker whose data stops before the panel ends is sold at its last close, so it is not holdable
+    # from that day on (the exit trade itself happens at that close and is charged in Stage 5).
+    holdable = C.notna()
+    for tkr in C.columns:
+        last = C[tkr].last_valid_index()
+        if last is not None and last < C.index[-1]:
+            holdable.loc[last:, tkr] = False
+    panel["holdable"] = holdable
     return panel
 
 
