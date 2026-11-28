@@ -281,5 +281,6 @@ House-of-Edtech---Assignment/        # GitHub repository
 | 5 — Backtest engine | **Done — approved** | 2026-11-28 | `research/backtest.py`, `research/stage5_engine.py`, `research/outputs/stage5/stage5_report.md`; engine tests 1–5 + reference check PASS (test 6 in Stage 6) |
 | 6 — Tournament & gates | **Built and tested — approved** (runs with Stage 7) | 2026-11-28 | `research/walkforward.py`, `research/stage6_tournament.py`, `research/outputs/stage6/` (report, round calendar, Round 1 selection); 4/4 checks PASS incl. engine test 6 |
 | 7 — Combining & frozen rules | **Done — rules FROZEN 2026-11-28** | 2026-11-28 | `research/walkforward.py`, `research/stage7_combine.py`, `research/outputs/stage7/stage7_report.md`, `docs/frozen_rules.md`; 5/5 checks PASS |
-| 8–9 | Not started | | |
+| 8 — Run & evaluation | **Part 1 done — the 23-round run executed once** under the frozen rules; awaiting review. Part 2 (stress tests, incl. P2) next | 2026-11-28 | `research/stage8_run.py`, `research/trial_ledger.csv`, `research/outputs/stage8/` (report, picks, daily returns, cumulative chart). After-cost Sharpe +2.20 (95% CI +0.96 to +3.55), before costs +3.36, daily turnover 51% |
+| 9 | Not started | | |
 
