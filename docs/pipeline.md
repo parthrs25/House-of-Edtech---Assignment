@@ -282,5 +282,5 @@ House-of-Edtech---Assignment/        # GitHub repository
 | 6 — Tournament & gates | **Built and tested — approved** (runs with Stage 7) | 2026-11-28 | `research/walkforward.py`, `research/stage6_tournament.py`, `research/outputs/stage6/` (report, round calendar, Round 1 selection); 4/4 checks PASS incl. engine test 6 |
 | 7 — Combining & frozen rules | **Done — rules FROZEN 2026-11-28** | 2026-11-28 | `research/walkforward.py`, `research/stage7_combine.py`, `research/outputs/stage7/stage7_report.md`, `docs/frozen_rules.md`; 5/5 checks PASS |
 | 8 — Run & evaluation | **Done** — 23-round run executed once (part 1); stress tests incl. P2 (part 2, `research/stage8_stress.py`, `stage8_stress_report.md`, `stress_tests.png`) | 2026-11-28 | `research/stage8_run.py`, `research/trial_ledger.csv`, `research/outputs/stage8/` (report, picks, daily returns, cumulative chart). After-cost Sharpe +2.20 (95% CI +0.96 to +3.55), before costs +3.36, daily turnover 51% |
-| 9 | Not started | | |
+| 9 — Deliverables | **In progress** — `submission/code.py` done (531 lines, pandas/numpy/matplotlib only, 9 s, reproduces every Stage 0–8 number; tested from a clean folder with both headers). Next: Task 3, `writeup.pdf`, `ai_log.pdf` | 2026-11-28 | `submission/code.py`, `submission/cumulative_returns.png`, `submission/analyst_rev_monthly_ic.png` |
 
