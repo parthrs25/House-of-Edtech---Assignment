@@ -27,7 +27,7 @@
 | D13 | 2026-11-27 | Dropped: strategy-level volatility timing, ML/RL signal weighting (e.g. PPO), changepoint models. MAX/lottery = low priority. | T = 750, N = 40 is far too little data; vol-managed portfolios fail OOS; break-date CIs span decades. | Adopted |
 | D14 | 2026-11-27 | Every backtest run is appended to a trial ledger; the final strategy reports a deflated Sharpe ratio using the ledger's trial count. | Multiple-testing control and audit trail. | Adopted |
 | D15 | 2026-11-27 | Treat the file as an **unbalanced long panel** keyed by (`date`, `ticker`). Primary statistic = **per-date cross-sectional rank IC**; inference on the 744-day IC series (Fama–MacBeth style, Newey–West for overlapping horizons). Pooled-row correlations and t = IC·√N are never used. Clean *before* any cross-sectional operation. | One bad cell contaminates both its stock's time series and its day's cross-section. Pooled Pearson doubles on raw data (0.067 vs 0.031 clean) while per-date rank IC barely moves (0.0298 vs 0.0295). Rows on the same date are not independent. (§1.3) | Proposed |
-| D16 | 2026-11-27 | Working assumption: the panel is **synthetic, with deliberately planted data errors** (one of each type). Data hygiene is reported as a Task 1 finding, and the "real money" verdict carries a synthetic-data caveat. | Gaussian returns (excess kurtosis 0.16), only 2 days with an absolute return above 8% in 29,549 stock-days, vendor columns exactly N(0,1), perfectly balanced 8 stocks per sector. (§1.3) | Proposed |
+| D16 | 2026-11-27 | Working assumption: the panel is **synthetic, with deliberately planted data errors** (one of each type). Data hygiene is reported as a Task 1 finding, and the "real money" verdict carries a synthetic-data caveat. | Gaussian returns (excess kurtosis 0.16–0.17), only 3 of 29,749 stock-days with an absolute return above 8%, vendor columns exactly N(0,1), perfectly balanced 8 stocks per sector. (§1.3) | Proposed |
 | D17 | 2026-11-27 | Walk-forward warm-up = **12 months** (first test month Jan 2024), not 2 months. | The strongest signal's per-date rank IC has daily std 0.156, so its t-stat after 2 / 6 / 12 months of training is 1.2 / 2.1 / 3.0. Shorter warm-ups select alphas on noise. | Adopted (approved 2026-11-28) |
 | D18 | 2026-11-27 | Walk-forward settings (warm-up, fold length, inner blocks, purge, K = 3, gates) are **frozen before the first run**. Any later change is a new ledger entry and counts toward the deflated Sharpe. | Nested CV removes selection bias *inside* the loop, but not researcher choices *outside* it (e.g. re-running with a different warm-up until the result looks good). | Adopted |
 | D19 | 2026-11-27 | Scope = **all 20** pre-registered variants (O3). Tournament ranking = **net Sharpe at each alpha's natural horizon** $h^*$ (O4), scored on inner-validation blocks. | User decisions. V1–V3 are needed for the Task 1 verdict anyway; the natural horizon is fair to slow signals. | Adopted |
@@ -47,7 +47,7 @@
 | **Universe & span** | 40 anonymised stocks, 5 sectors × 8, `2023-01-02` → `2025-11-14` (750 trading days) | Small N and short T → **high overfitting risk**. Few parameters, economically motivated, fixed in advance. |
 | **Execution** | Buy/sell at the close (15:30), long or short, only with information known at that moment | A position set at close *t* earns the close-to-close return *t → t+1*. `sentiment` (published 07:00 on *t+1*) can first be traded at close *t+1*, so its earliest return is close(*t+1*) → close(*t+2*). |
 | **Transaction cost** | 5 bps per rupee bought or sold | Turnover is first-order. Trading 100% of the gross book per day ($\sum_i \lvert \Delta w_i \rvert = 1$) costs 5 bps/day ≈ 12.6%/yr of gross. |
-| **Market drift** | Strong positive drift (v1 figure: ~+0.11%/day, 36/40 stocks up — *stale, recompute after cleaning*) | Enforce **dollar neutrality** and **sector neutrality** so market/sector beta is never mistaken for alpha. |
+| **Market drift** | Strong positive drift: +0.111%/day equal-weight, 36 of 40 stocks up — **confirmed on cleaned data** (Stage 0, 2026-11-28) | Enforce **dollar neutrality** and **sector neutrality** so market/sector beta is never mistaken for alpha. |
 | **Effort & format** | ~60 min expected; 2-page write-up; code must run top-to-bottom on `data.csv` | Exploration may be broad, but `code.py` and `writeup.pdf` must stay lean. Conclusions first. |
 
 ### 1.2 Data-quality findings & cleaning rules (NEW in v2)
@@ -94,9 +94,10 @@ Scan performed 2026-11-27 on the raw file (29,831 rows).
 
 **Synthetic-data fingerprints (D16):**
 - Pooled daily-return excess kurtosis is 0.16 (Gaussian = 0; real NSE stocks are strongly fat-tailed).
-- Only 2 stock-days have an absolute return above 8%, out of 29,549.
+- Only 3 stock-days have an absolute return above 8%, out of 29,749 (corrected in Stage 0; an earlier count used a subset of days).
 - `sentiment`, `analyst_rev` and `retail_flow` are each mean ≈ 0, std ≈ 1, skew ≈ 0, excess kurtosis ≈ 0.
 - Exactly 8 stocks per sector.
+- Overnight gaps carry only ~2% of daily return variance (std 0.30% vs 1.99% intraday) — far less than real stocks (Stage 0).
 - The calendar is every weekday, **including NSE holidays** (26 Jan, 15 Aug and 25 Dec are all present).
 - Every error type appears exactly once, against otherwise pristine data.
 

@@ -256,3 +256,15 @@ House-of-Edtech---Assignment/        # GitHub repository
 | ID | Date | Proposal | Status |
 |---|---|---|---|
 | P1 | 2026-11-28 | Extra analyses: sector-wise trend charts; sentiment stability vs. price stability; persistent "always growing" trends; unstable / daily-changing markets; week-by-week view; steady weekly growth (e.g. +2% every week) | **Resolved 2026-11-28 (D23).** Added: trend alphas F6a/F6b (Stage 3), sector-trend / market-volatility / weekly charts (Stage 0), sentiment "jumpiness" check (Stage 2). Unstable markets are covered by Stage 8 stress test 3. Rejected: calendar patterns (they cancel in a dollar-neutral book, and the synthetic calendar has none). |
+
+---
+
+## 5. Progress
+
+| Stage | Status | Date | Outputs |
+|---|---|---|---|
+| 0 — Ingest, EDA & cleaning | **Done — awaiting Checkpoint 0 review** | 2026-11-28 | `research/common.py` (reusable cleaning), `research/stage0_eda.py`, `research/outputs/stage0/` (report, cleaning log, 4 charts) |
+| 1 — Point-in-time & leakage tests | Not started | | |
+| 2 — Signal audit (Task 1) | Not started | | |
+| 3–9 | Not started | | |
+
