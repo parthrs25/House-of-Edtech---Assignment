@@ -1,0 +1,12 @@
+scenario,after-cost Sharpe
+Official strategy (5 bps),2.200718174310543
+Costs 10 bps,1.0411059191860668
+Costs 15 bps,-0.11835436861446291
+Costs 20 bps,-1.2762924368286919
+One-day delay,2.4174927275828164
+Without the best stock (STK30),1.989642310032322
+Without STK17,2.2165282580931804
+Without the ENERGY sector (weakest),1.763136367335106
+Borrow fee 2%,2.0190622885470306
+Borrow fee 5%,1.7465784599017615
+Borrow fee 10%,1.2924387454929795
