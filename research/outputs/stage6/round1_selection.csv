@@ -1,0 +1,23 @@
+alpha,practice Sharpe,blocks positive IC,h* (full window),G3 t,decision
+V1a,3.57500433279074,3,1,4.216127445165667,**admitted**
+V1b,3.57500433279074,3,1,,fails G4 (too similar to V1a: correlation 1.00)
+F4b,2.6025541414032234,3,5,3.276978261233865,**admitted**
+F4a,1.237075281646849,3,10,,fails G4 (too similar to F4b: correlation 0.67)
+F5b,0.7666568986934621,3,10,1.3300676414409984,"fails G3 (unique part t = +1.33, needs > 2)"
+V3a-,-0.12722402026887666,1,10,,fails G1 (practice Sharpe not above both B0 and 0)
+F6b,-1.3716474402931418,1,10,,fails G1 (practice Sharpe not above both B0 and 0)
+V2c,-1.6479949423136082,2,3,,fails G1 (practice Sharpe not above both B0 and 0)
+F2a+,-1.744439766328261,1,10,,fails G1 (practice Sharpe not above both B0 and 0)
+F2a-,-2.025029267604318,2,1,,fails G1 (practice Sharpe not above both B0 and 0)
+F3,-2.03731414393433,2,1,,fails G1 (practice Sharpe not above both B0 and 0)
+F1_k5,-2.0627613503225843,1,5,,fails G1 (practice Sharpe not above both B0 and 0)
+F6a,-2.238336669506677,0,5,,fails G1 (practice Sharpe not above both B0 and 0)
+F2b+,-2.2431683972180796,1,3,,fails G1 (practice Sharpe not above both B0 and 0)
+F5a,-2.3359497826270963,2,10,,fails G1 (practice Sharpe not above both B0 and 0)
+V2a,-2.746340315694489,2,3,,fails G1 (practice Sharpe not above both B0 and 0)
+V2b,-2.9230470613794046,3,3,,fails G1 (practice Sharpe not above both B0 and 0)
+B0,-3.0446357729103752,2,1,,"baseline (benchmark, not a candidate)"
+F1_k1,-3.328373800593186,1,1,,fails G1 (practice Sharpe not above both B0 and 0)
+V3a+,-4.2492963518254925,2,3,,fails G1 (practice Sharpe not above both B0 and 0)
+V3b,-4.269444964580866,0,1,,fails G1 (practice Sharpe not above both B0 and 0)
+F2b-,-5.738754437742524,1,5,,fails G1 (practice Sharpe not above both B0 and 0)

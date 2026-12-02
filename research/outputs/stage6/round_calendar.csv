@@ -1,0 +1,24 @@
+round,exam month,learning window,practice tests,exam days
+1,2024-01,02 Jan 2023 → 29 Dec 2023,Jul–Aug 2023 · Sep–Oct 2023 · Nov–Dec 2023,23
+2,2024-02,02 Jan 2023 → 31 Jan 2024,Aug–Sep 2023 · Oct–Nov 2023 · Dec–Jan 2024,21
+3,2024-03,02 Jan 2023 → 29 Feb 2024,Sep–Oct 2023 · Nov–Dec 2023 · Jan–Feb 2024,21
+4,2024-04,02 Jan 2023 → 29 Mar 2024,Oct–Nov 2023 · Dec–Jan 2024 · Feb–Mar 2024,22
+5,2024-05,02 Jan 2023 → 30 Apr 2024,Nov–Dec 2023 · Jan–Feb 2024 · Mar–Apr 2024,23
+6,2024-06,02 Jan 2023 → 31 May 2024,Dec–Jan 2024 · Feb–Mar 2024 · Apr–May 2024,20
+7,2024-07,02 Jan 2023 → 28 Jun 2024,Jan–Feb 2024 · Mar–Apr 2024 · May–Jun 2024,23
+8,2024-08,02 Jan 2023 → 31 Jul 2024,Feb–Mar 2024 · Apr–May 2024 · Jun–Jul 2024,22
+9,2024-09,02 Jan 2023 → 30 Aug 2024,Mar–Apr 2024 · May–Jun 2024 · Jul–Aug 2024,21
+10,2024-10,02 Jan 2023 → 30 Sep 2024,Apr–May 2024 · Jun–Jul 2024 · Aug–Sep 2024,23
+11,2024-11,02 Jan 2023 → 31 Oct 2024,May–Jun 2024 · Jul–Aug 2024 · Sep–Oct 2024,21
+12,2024-12,02 Jan 2023 → 29 Nov 2024,Jun–Jul 2024 · Aug–Sep 2024 · Oct–Nov 2024,22
+13,2025-01,02 Jan 2023 → 31 Dec 2024,Jul–Aug 2024 · Sep–Oct 2024 · Nov–Dec 2024,23
+14,2025-02,02 Jan 2023 → 31 Jan 2025,Aug–Sep 2024 · Oct–Nov 2024 · Dec–Jan 2025,20
+15,2025-03,02 Jan 2023 → 28 Feb 2025,Sep–Oct 2024 · Nov–Dec 2024 · Jan–Feb 2025,21
+16,2025-04,02 Jan 2023 → 31 Mar 2025,Oct–Nov 2024 · Dec–Jan 2025 · Feb–Mar 2025,22
+17,2025-05,02 Jan 2023 → 30 Apr 2025,Nov–Dec 2024 · Jan–Feb 2025 · Mar–Apr 2025,22
+18,2025-06,02 Jan 2023 → 30 May 2025,Dec–Jan 2025 · Feb–Mar 2025 · Apr–May 2025,21
+19,2025-07,02 Jan 2023 → 30 Jun 2025,Jan–Feb 2025 · Mar–Apr 2025 · May–Jun 2025,23
+20,2025-08,02 Jan 2023 → 31 Jul 2025,Feb–Mar 2025 · Apr–May 2025 · Jun–Jul 2025,21
+21,2025-09,02 Jan 2023 → 29 Aug 2025,Mar–Apr 2025 · May–Jun 2025 · Jul–Aug 2025,22
+22,2025-10,02 Jan 2023 → 30 Sep 2025,Apr–May 2025 · Jun–Jul 2025 · Aug–Sep 2025,23
+23,2025-11,02 Jan 2023 → 31 Oct 2025,May–Jun 2025 · Jul–Aug 2025 · Sep–Oct 2025,10

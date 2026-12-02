@@ -1,4 +1,4 @@
-xdate,ticker,sector,open,high,low,close,volume,delivery_pct,sentiment,analyst_rev,retail_flow
+date,ticker,sector,open,high,low,close,volume,delivery_pct,sentiment,analyst_rev,retail_flow
 2023-01-02,STK01,ENERGY,433.05,435.31,415.35,417.53,3541593,35.96,-0.5578,0.6455,0.1835
 2023-01-02,STK02,BANK,2098.36,2099.41,2033.18,2034.19,1361966,55.57,0.8171,-1.2462,-0.5538
 2023-01-02,STK03,ENERGY,1626.99,1640.33,1600.42,1613.65,13938245,30.85,0.9672,-0.2525,0.8775

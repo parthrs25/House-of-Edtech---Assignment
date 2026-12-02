@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Project Story — Parth Raj Singh</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  :root { --ink:#191919; --ink2:#555; --rule:#dcdcdc; --blue:#1757ac; --bluebg:#eef4fc; --yel:#fff7e0; --yelb:#e0a800; --grn:#eaf7ee; --grnb:#1f8a3b; --red:#fdecec; --redb:#c0392b; }
+  body { background:#ffffff; color:var(--ink); font-family:"DejaVu Sans", Arial, sans-serif; font-size:10pt; line-height:1.48; margin:0; }
+  h1 { font-size:16pt; color:var(--blue); margin:22px 0 6px 0; padding-top:6px; border-top:2px solid var(--blue); }
+  h1.pb { break-before:page; border-top:none; margin-top:0; padding-top:0; }
+  h1.first { break-before:auto; }
+  h2 { font-size:12pt; color:var(--blue); margin:14px 0 4px 0; }
+  h3 { font-size:10.5pt; margin:10px 0 3px 0; }
+  p { margin:4px 0 7px 0; }
+  ul, ol { margin:3px 0 8px 0; padding-left:20px; }
+  li { margin-bottom:3px; }
+  table { border-collapse:collapse; width:100%; margin:6px 0 10px 0; font-size:9pt; }
+  tr { break-inside:avoid; }
+  table.keep { break-inside:avoid; }
+  h1, h2, h3 { break-after:avoid; }
+  th, td { border:1px solid var(--rule); padding:4px 6px; text-align:left; vertical-align:top; }
+  th { background:#f4f4f4; }
+  td.n { text-align:right; white-space:nowrap; }
+  .word { background:var(--bluebg); border-left:4px solid var(--blue); padding:6px 10px; margin:8px 0; break-inside:avoid; }
+  .eg { background:var(--yel); border-left:4px solid var(--yelb); padding:6px 10px; margin:8px 0; break-inside:avoid; }
+  .key { background:var(--grn); border-left:4px solid var(--grnb); padding:6px 10px; margin:8px 0; break-inside:avoid; }
+  .warn { background:var(--red); border-left:4px solid var(--redb); padding:6px 10px; margin:8px 0; break-inside:avoid; }
+  .word b.t, .eg b.t, .key b.t, .warn b.t { display:block; margin-bottom:2px; }
+  .f { font-family:"DejaVu Sans Mono", monospace; font-size:9pt; background:#f6f6f6; padding:1px 4px; border-radius:3px; }
+  pre { font-family:"DejaVu Sans Mono", monospace; font-size:8.3pt; background:#f6f6f6; padding:7px 9px; border-radius:4px; line-height:1.35; break-inside:avoid; white-space:pre; overflow:hidden; }
+  img { display:block; margin:6px auto 4px auto; break-inside:avoid; }
+  .cap { text-align:center; color:var(--ink2); font-size:8.5pt; margin:0 0 10px 0; }
+  .cover { text-align:center; padding-top:70mm; }
+  .cover h1 { font-size:26pt; break-before:auto; }
+  .cover .s1 { font-size:13pt; color:var(--ink2); margin-top:6px; }
+  .cover .s2 { font-size:10.5pt; margin-top:30mm; color:var(--ink2); line-height:1.7; }
+  .toc { columns:2; column-gap:12mm; font-size:9.6pt; }
+  .toc p { margin:2px 0; }
+  .small { font-size:8.8pt; color:var(--ink2); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>The Project Story</h1>
+  <div class="s1">From a data seller's trial file to a tested trading strategy</div>
+  <div class="s1">A beginner's guide to everything we did, in the order we did it</div>
+  <div class="s2">Parth Raj Singh<br>Quant Intern Pre-Screen assignment<br>Work done 27–28 November 2026 · guide written December 2026</div>
+</div>
+
+<h1 class="pb">How to read this guide</h1>
+<p>This guide tells the whole project as a story, from the first message to the final zip file. You do not need any finance or statistics background. Every new word is explained the first time it appears.</p>
+<div class="word"><b class="t">Blue boxes = new words</b>A short, simple meaning of a term.</div>
+<div class="eg"><b class="t">Yellow boxes = examples</b>Small worked examples with numbers, for the harder ideas.</div>
+<div class="key"><b class="t">Green boxes = the main point</b>The one thing to remember from a section.</div>
+<div class="warn"><b class="t">Red boxes = traps and mistakes</b>Things that go wrong if you are not careful (and mistakes we caught).</div>
+<p>All formulas are also collected on the last pages (<b>Formula sheet</b>), and all words are listed A–Z in the <b>Glossary</b>.</p>
+
+<h2>Contents</h2>
+<div class="toc">
+<p><b>Part A — The starting point</b></p>
+<p>1. The job we were given</p>
+<p>2. The basic words you need first</p>
+<p><b>Part B — The journey, step by step</b></p>
+<p>3. Step 1 — Reading what experts already know</p>
+<p>4. Step 2 — Checking and cleaning the data</p>
+<p>5. Step 3 — Writing the rules before testing</p>
+<p>6. Step 4 — Timing checks (no peeking at the future)</p>
+<p>7. Step 5 — Studying each column (the Task 1 answer)</p>
+<p>8. Step 6 — The 22 trading ideas</p>
+<p>9. Step 7 — Turning an idea into a portfolio</p>
+<p>10. Step 8 — The trading simulator</p>
+<p>11. Step 9 — The monthly exam rounds</p>
+<p>12. Step 10 — Freezing the rules and the one big run</p>
+<p>13. Step 11 — Stress tests</p>
+<p>14. Step 12 — Packaging the submission and Task 3</p>
+<p><b>Part C — Looking back</b></p>
+<p>15. Mistakes we caught</p>
+<p>16. Questions you might be asked</p>
+<p>17. Glossary (A–Z)</p>
+<p>18. Formula sheet</p>
+</div>
+
+<!-- ============================================================ PART A -->
+<h1 class="pb">1. The job we were given</h1>
+<p>A trading firm sent an internship test. The story inside the test: a <b>data vendor</b> (a company that sells data) has sent a free trial file and says it contains <b>tradable signals</b>, meaning information that can help you make money in the stock market. Our job was to check that claim, build one strategy, and suggest one new idea.</p>
+<p>The test said: you have <b>24 hours</b>, it should take <b>about 60 minutes</b>, and "a longer submission does not score higher". They judge <b>reasoning and conclusions</b>, not length.</p>
+
+<h2>The file: data.csv</h2>
+<p>About 30,000 rows. One row = one stock on one day. There are <b>40 Indian stocks</b> with hidden names (STK01 to STK40), split into <b>5 sectors</b> of 8 stocks each (AUTO, BANK, ENERGY, IT, PHARMA), covering about <b>3 years</b> (2 January 2023 to 14 November 2025, 750 trading days).</p>
+<table>
+<tr><th>Column</th><th>What it means (simple)</th><th>When it is known</th></tr>
+<tr><td>date, ticker, sector</td><td>The day, the stock's code, its industry</td><td>—</td></tr>
+<tr><td>open, high, low, close</td><td>Price at the start of the day, the highest, the lowest, and the final price (₹)</td><td>Close is final at 3:30 pm</td></tr>
+<tr><td>volume</td><td>How many shares were traded that day</td><td>Just before the close</td></tr>
+<tr><td>delivery_pct</td><td>Of the shares traded, the % that buyers actually took into their accounts (not bought and sold again the same day)</td><td>Just before the close</td></tr>
+<tr><td>sentiment</td><td>Vendor's score: was the day's news good or bad for this stock?</td><td><b>7:00 am the next morning</b></td></tr>
+<tr><td>analyst_rev</td><td>Vendor's score: are analysts raising or cutting their forecasts?</td><td>Just before the close</td></tr>
+<tr><td>retail_flow</td><td>Vendor's score: are small investors buying or selling?</td><td>Just before the close</td></tr>
+</table>
+<p>The last three columns are the <b>vendor's columns</b>, the ones they want us to pay for.</p>
+
+<h2>The trading rules</h2>
+<ul>
+<li>You can buy or sell only at a day's <b>closing price</b>.</li>
+<li>You can go <b>long</b> (buy) or <b>short</b> (bet on a fall). Both are explained in Chapter 2.</li>
+<li>You can use <b>only information known at that moment</b>.</li>
+<li>Every rupee bought or sold costs <b>5 basis points</b> (0.05%).</li>
+</ul>
+
+<h2>The three tasks</h2>
+<table>
+<tr><th>Task</th><th>What it asks</th></tr>
+<tr><td>Task 1</td><td>Analyse the file. Which vendor columns, if any, would you pay for, and why?</td></tr>
+<tr><td>Task 2</td><td>Build the best <b>daily long-short strategy</b> you can. Report its <b>Sharpe ratio before and after costs</b>, its <b>daily turnover</b>, and a <b>cumulative return chart</b>. Would you put real money on it?</td></tr>
+<tr><td>Task 3</td><td>Name one data source almost nobody trading Indian markets uses, that you could start collecting within a week. What would it predict, why, and what is the first test? Maximum 150 words.</td></tr>
+</table>
+<p><b>What to submit:</b> a folder named with your full name (<b>Parth_Raj_Singh</b>) containing <span class="f">writeup.pdf</span> (max 2 pages), <span class="f">code.py</span> (must run top to bottom on data.csv), and <span class="f">ai_log.pdf</span> (max half a page), zipped.</p>
+
+<h1>2. The basic words you need first</h1>
+<p>These ten ideas appear everywhere in the story. Read them once; you can come back any time.</p>
+
+<div class="word"><b class="t">Return</b>How much a price changed, in %. Formula: <span class="f">return = today's price ÷ yesterday's price − 1</span></div>
+<div class="eg"><b class="t">Example</b>Yesterday ₹100, today ₹103. Return = 103 ÷ 100 − 1 = 0.03 = <b>+3%</b>.</div>
+
+<div class="word"><b class="t">Long and short</b><b>Long</b> = you buy a stock; you make money if it goes up. <b>Short</b> = you borrow a stock and sell it now, planning to buy it back later; you make money if it goes <b>down</b>.</div>
+<div class="eg"><b class="t">Example of a short</b>You borrow 1 share and sell it at ₹100. Later it falls to ₹90, you buy it back for ₹90 and return it. Profit = ₹10.</div>
+
+<div class="word"><b class="t">Long-short portfolio</b>Holding long and short positions at the same time. It makes money when the stocks you bought do <b>better than</b> the stocks you shorted, even if the whole market falls.</div>
+<div class="eg"><b class="t">Example</b>Long ₹50 of stock A, short ₹50 of stock B. The whole market falls: A falls 1%, B falls 3%. You lose ₹0.50 on A but gain ₹1.50 on B. Net profit: <b>₹1</b>. The market fall did not matter, only that A beat B.</div>
+
+<div class="word"><b class="t">Dollar-neutral and sector-neutral</b><b>Dollar-neutral</b>: money in longs = money in shorts (₹0.50 long and ₹0.50 short for every ₹1). <b>Sector-neutral</b>: the same balance holds inside each sector, so a whole sector rising or falling cannot fool us.</div>
+
+<div class="word"><b class="t">Basis point (bps) and trading cost</b>1 bps = 0.01%. 5 bps = 0.05%.</div>
+<div class="eg"><b class="t">Example</b>Buying ₹1,00,000 of shares costs 0.05% × ₹1,00,000 = <b>₹50</b>. Selling them later costs another ₹50.</div>
+
+<div class="word"><b class="t">Signal / alpha</b>A number given to every stock every day that (we hope) says which stocks will do better than others. "Alpha" is the trader's word for such an idea. Our project tested 22 of them.</div>
+
+<div class="word"><b class="t">Backtest</b>Pretending to trade in the past using fixed rules, to see what would have happened. It is a simulation, not real money.</div>
+
+<div class="word"><b class="t">Sharpe ratio</b>Profit per unit of risk (how bumpy the ride is). Formula: <span class="f">Sharpe = average daily return ÷ spread of daily returns × √252</span> (252 = trading days in a year). Above 1 is good, above 2 is very good.</div>
+<div class="eg"><b class="t">Example</b>Two strategies both make 10% a year. One moves smoothly, the other jumps up and down wildly. The smooth one has the higher Sharpe, because you got the same profit with less risk.</div>
+
+<div class="word"><b class="t">Turnover</b>How much of the portfolio you buy and sell each day. 50% daily turnover means you trade half your money's worth every day. More turnover = more cost.</div>
+
+<div class="warn"><b class="t">The "answer sheet" problem (look-ahead bias and overfitting)</b>The biggest danger in this work. <b>Look-ahead bias</b> = accidentally using information you would not have had at the time. <b>Overfitting</b> = tuning your rules until they look great on the past, which usually fails in the future. Both are like a student who studies the exact exam questions: the score is perfect, but it proves nothing. Almost every rule in this project exists to avoid this.</div>
+<div class="word"><b class="t">In-sample vs out-of-sample</b><b>In-sample</b> = the data you used to design your rules. <b>Out-of-sample</b> = data your rules have never seen. Only out-of-sample results are honest evidence.</div>
+
+<!-- ============================================================ PART B -->
+<h1 class="pb">3. Step 1 — Reading what experts already know</h1>
+<p>Before touching the data, we searched recent research papers (2024–2026 plus a few classic ones) to see which trading ideas have worked, which have stopped working, and how to test honestly. Your own research notes were used as a <b>reference</b>, not as a to-do list.</p>
+
+<table>
+<tr><th>Idea from research</th><th>What it says, simply</th><th>How we used it</th></tr>
+<tr><td><b>Short-term reversal</b> (Blitz 2024; Stosik &amp; Zaremba 2026)</td><td>A stock that jumps today often falls back a little tomorrow. The plain version stopped working after costs; comparing a stock only with its own industry works better.</td><td>Baseline B0 and ideas F1</td></tr>
+<tr><td><b>Overnight vs daytime moves</b> (Lou, Polk &amp; Skouras 2019)</td><td>The price jump between yesterday's close and today's open behaves differently from the move during the day.</td><td>Ideas F2</td></tr>
+<tr><td><b>End-of-day pressure</b> (Baltussen, Da &amp; Soebhag 2024)</td><td>Big buying or selling in the last 30 minutes often reverses the next day.</td><td>Idea F3 (where the price closes within the day's range)</td></tr>
+<tr><td><b>Volume and who is trading</b> (Llorente et al. 2002; Gervais et al. 2001)</td><td>Moves driven by informed buyers continue; moves driven by quick in-and-out trading reverse. Unusual volume matters.</td><td>Ideas F4 and F5, using delivery %</td></tr>
+<tr><td><b>News timing</b> (Glasserman &amp; Lin; Chan 2003)</td><td>News scores must be used only after they are published. Moves with news tend to continue; moves without news tend to reverse.</td><td>Ideas V2</td></tr>
+<tr><td><b>Retail flow</b> (2024 replication study)</td><td>Small-investor buying used to predict returns but no longer does.</td><td>Ideas V3</td></tr>
+<tr><td><b>Signals fade</b> (McLean &amp; Pontiff 2016) and <b>backfilled vendor data</b></td><td>Once an idea is known, its profit shrinks. Vendors sometimes build their "history" after the fact.</td><td>The analyst_rev investigation</td></tr>
+<tr><td><b>Trading costs</b> (Gârleanu &amp; Pedersen 2013)</td><td>Trade slowly; don't chase every small change.</td><td>Holding positions for several days</td></tr>
+<tr><td><b>Combining signals</b></td><td>With little data, giving each signal an equal weight usually beats clever weighting.</td><td>Equal-weight blend</td></tr>
+<tr><td><b>Honest testing</b> (Bailey &amp; López de Prado 2014)</td><td>The more ideas you try, the more likely one looks good by luck. Adjust for that.</td><td>The luck-adjusted (deflated) Sharpe</td></tr>
+<tr><td><b>Shorting in India</b></td><td>Short positions need borrowed shares (SLB) or futures, which cost extra.</td><td>The borrowing-fee stress test</td></tr>
+<tr><td><b>Frog in the Pan</b> (Da, Gurun &amp; Warachka 2014) — added later from your "rises 2% every week" idea</td><td>A trend made of many small steady steps continues more than one big jump, because people don't notice slow change.</td><td>Idea F6b</td></tr>
+</table>
+<div class="warn"><b class="t">Corrections to the original notes</b>One cited paper had been withdrawn by its author, one title was wrong, a cost theory was mismatched, and some statistics had been computed before the data was cleaned. All were corrected and recorded.</div>
+
+<h1>4. Step 2 — Checking and cleaning the data</h1>
+<p>"Garbage in, garbage out": if the data has errors, every result built on it is wrong. So the first job was a careful check.</p>
+
+<h2>Problems we found and fixed</h2>
+<table>
+<tr><th>Problem</th><th>What we saw</th><th>The fix</th></tr>
+<tr><td>Duplicate rows</td><td>42 rows appeared twice</td><td>Removed. 29,831 → 29,789 rows</td></tr>
+<tr><td>A price typed 10× too big</td><td>STK11 on 14 Jan 2025 closed at ₹6,907, but the same day's open, high and low were ₹670–692</td><td>Divided by 10 → ₹690.74</td></tr>
+<tr><td>A stock split not adjusted</td><td>STK18's price halved overnight on 1 Feb 2024 (₹6,666 → ₹3,337) and stayed there</td><td>Divided all earlier prices by 2, doubled earlier volume</td></tr>
+<tr><td>A stock that stops</td><td>STK17's data ends on 23 Jan 2025 (delisted)</td><td>We sell it at its last price and pay the cost</td></tr>
+<tr><td>Header named "xdate"</td><td>The date column was called xdate</td><td>Your own accidental edit; code accepts both names</td></tr>
+</table>
+<div class="word"><b class="t">Stock split</b>A company cuts each share into smaller pieces. In a 1:2 split, 1 share of ₹6,666 becomes 2 shares of ₹3,333. Nothing was lost, but the raw price "fell 50%". If not fixed, the data shows a fake crash.</div>
+<div class="word"><b class="t">Delisting</b>A stock stops trading on the exchange. We must sell it on its last day, otherwise the simulation would hold a stock that no longer has prices.</div>
+<img src="../../research/outputs/stage0/cleaning_before_after.png" style="width:92%;">
+<p class="cap">Before and after cleaning: grey = raw data, blue = fixed. Left: the ×10 price spike. Right: the split.</p>
+<p>All fixes are done by <b>general rules</b> (for example, "a price 10× its own day's other prices is a typo"), not by typing specific dates, so the same code would catch the same errors in any file.</p>
+
+<h2>Signs that the data is made up (synthetic)</h2>
+<ul>
+<li>Daily returns follow an almost perfect bell curve. Real stocks have more extreme days (measured by <b>kurtosis</b>: 0.17 here, near 0 for a perfect bell curve, much higher for real stocks).</li>
+<li>Only 3 stock-days out of about 30,000 moved more than 8%.</li>
+<li>The file "trades" on 10 Indian market holidays (like 26 January and 25 December).</li>
+<li>The three vendor columns are almost perfect bell curves centred on zero.</li>
+<li>Each type of error appears exactly once, against otherwise perfect data, like planted traps.</li>
+</ul>
+<p><b>Meaning:</b> it is probably a test file with planted signals and planted traps. Results must be confirmed on real data before using real money.</p>
+
+<h2>Other useful facts from the first look</h2>
+<ul>
+<li>The market mostly went up (+0.11% a day on average; 36 of 40 stocks rose). That is why we stay <b>dollar-neutral</b>: we want profit from picking stocks, not from the market rising.</li>
+<li>Sectors moved very differently (AUTO +150%, BANK +95% over the period). That is why we stay <b>sector-neutral</b>.</li>
+<li>Overnight price jumps were tiny (about 2% of all price movement), so the overnight idea (F2b) was not expected to work.</li>
+</ul>
+
+<h2>Your insight: this is "panel data"</h2>
+<div class="word"><b class="t">Panel data</b>Data with two directions: many items (40 stocks) across many times (750 days).</div>
+<p>You noticed this, and it changed how we measure everything. The 40 stocks on the same day move together, so they are <b>not</b> 30,000 separate pieces of evidence. The fair way is to <b>compare the stocks with each other within each day</b>, then average across the 750 days.</p>
+<div class="eg"><b class="t">Example of why it matters</b>Mixing all rows together, two broken rows (the ×10 price and the split) <b>doubled</b> one measurement (0.067 instead of 0.031). Measured day by day, it barely moved (0.0298 vs 0.0295). Old notes had also counted every row as independent, which made a result look stronger than it was (t = 6.3 instead of the honest 5.3).</div>
+
+<h1>5. Step 3 — Writing the rules before testing</h1>
+<div class="key"><b class="t">The main idea of the whole project</b>Decide the rules <b>before</b> looking at the results. Like a teacher who writes the marking scheme before reading any answers.</div>
+<ul>
+<li><b>Decision log:</b> every decision (D1 to D37) was written down with its date and reason in the research notes, and every version saved on GitHub. This is the "track of records" you asked for.</li>
+<li><b>Pre-registration:</b> the trading ideas and their settings were written down before testing them.
+<div class="word"><b class="t">Pre-registration</b>Writing down what you will test, and how, before testing. It proves you did not pick the ideas after seeing which ones won.</div></li>
+<li><b>Baseline B0:</b> a simple strategy fixed in advance (plain 1-day reversal) to compare against. The worst of all ideas is also shown as a "floor".
+<div class="word"><b class="t">Baseline</b>A simple reference point. A strategy is only interesting if it beats the baseline clearly.</div></li>
+<li><b>Validation method:</b> your idea of monthly "exam rounds" (Chapter 11).</li>
+<li><b>No new ideas after seeing results:</b> after Step 5 showed which columns work, the list was <b>frozen at 22 ideas</b>. Any new idea designed then would be shaped by results we had already seen (look-ahead at the research level). New ideas go to "future research" or Task 3.</li>
+</ul>
+
+<h1>6. Step 4 — Timing checks (no peeking at the future)</h1>
+<h2>Using each column only when it is known</h2>
+<div class="word"><b class="t">Point-in-time</b>Using a piece of data only from the moment it would really have been available.</div>
+<p>The rule everywhere: a signal from day t is acted on at day t's closing price, and earns <b>the next day's</b> return.</p>
+<div class="eg"><b class="t">Example: why sentiment is special</b>Monday's sentiment score is published at 7:00 am on <b>Tuesday</b>. The earliest trade is Tuesday's close. So it can only earn the move from Tuesday's close to Wednesday's close. Using it to trade Monday's close would be reading tomorrow's newspaper today.</div>
+
+<h2>Columns we calculated from the prices</h2>
+<p>A raw price (₹434 or ₹7,000) cannot be compared across stocks, so we turned prices into percentages and shapes.</p>
+<table>
+<tr><th>Calculated column</th><th>Formula</th><th>Meaning</th></tr>
+<tr><td>Daily return r</td><td class="f">close ÷ yesterday's close − 1</td><td>Move over the whole day</td></tr>
+<tr><td>Overnight gap g</td><td class="f">open ÷ yesterday's close − 1</td><td>Jump between yesterday's close and today's open</td></tr>
+<tr><td>Intraday move n</td><td class="f">close ÷ open − 1</td><td>Move during trading hours</td></tr>
+<tr><td>Close location (CLV)</td><td class="f">(2×close − high − low) ÷ (high − low)</td><td>−1 = closed at the day's low, +1 = at the high</td></tr>
+<tr><td>Volume vs normal</td><td>Today's volume vs its own last 20 days</td><td>Was today busier than usual?</td></tr>
+</table>
+<div class="eg"><b class="t">Real example: STK01 on 3 January 2023</b>Yesterday's close ₹417.53; today open ₹417.63, high ₹436.04, low ₹416.17, close ₹434.53.<br>Return = 434.53 ÷ 417.53 − 1 = <b>+4.07%</b>. Gap = 417.63 ÷ 417.53 − 1 = <b>+0.02%</b>. Intraday = 434.53 ÷ 417.63 − 1 = <b>+4.05%</b>. CLV = (869.06 − 436.04 − 416.17) ÷ 19.87 = <b>+0.85</b> (closed near the high).</div>
+
+<h2>How we measure whether a signal works: the IC</h2>
+<div class="word"><b class="t">IC (Information Coefficient)</b>Each day, rank the stocks by the signal, and rank them by the next day's return. The IC is how well the two rankings match: +1 perfect, 0 no link, −1 perfectly opposite. We average the daily ICs over all days.</div>
+<div class="eg"><b class="t">Example with 4 stocks</b>The signal ranks A, B, C, D as 1st, 2nd, 3rd, 4th. Next day they finish 1st, 3rd, 2nd, 4th. The rankings mostly agree, so the IC is high (0.8). If they finished in random order, the IC would be near 0.</div>
+<p>In finance, an IC of <b>0.03</b> is small but useful, because it is used every day across many stocks. Tiny edges add up.</p>
+
+<div class="word"><b class="t">t-statistic ("how sure are we?")</b>Average IC divided by how much it wobbles, scaled by the number of days. Above 2 = probably real. Above 3 = the strict bar we use, because we tested many things.</div>
+<div class="word"><b class="t">Newey–West</b>A correction to the t-statistic for days that overlap (for example, 5-day returns starting on neighbouring days share 4 days). It stops us from being over-confident.</div>
+<div class="word"><b class="t">Multiple testing</b>If you test 20 ideas, one will look good by luck. So more tests need a stricter bar.</div>
+
+<h2>Luck bands: how good pure luck can look</h2>
+<p>We created 1,000 completely random signals (no information at all) and pushed them through the same tests. This shows the range that luck alone produces.</p>
+<table>
+<tr><th>Amount of data</th><th>95% of random signals land between</th></tr>
+<tr><td>All 3 years</td><td>Sharpe −1.2 and +1.1</td></tr>
+<tr><td>One year</td><td>Sharpe about −2 and +2</td></tr>
+<tr><td>One 2-month test</td><td>Sharpe about −5 and +5</td></tr>
+</table>
+<div class="key"><b class="t">Main point</b>Over just 2 months, a coin-flip strategy can look like a superstar. Never trust a short test alone.</div>
+
+<h2>Leakage tests (checking that the code never peeks)</h2>
+<ul>
+<li><b>Perfect foresight test:</b> a "cheat" signal that already knows tomorrow's prices must score perfectly. It did (IC = 1.000). This proves the dates are lined up correctly.</li>
+<li><b>Scramble-the-future test:</b> replace every price and score after June 2024 with random numbers; nothing dated before June 2024 may change. Nothing changed.</li>
+<li><b>Lag test:</b> sentiment is used exactly one day late; all other columns on their own day.</li>
+<li><b>Luck calibration:</b> the random signals behaved exactly as theory says.</li>
+</ul>
+<p>First finding: <b>sentiment</b> matches the same day's move strongly (IC +0.68) but predicts nothing tradable (−0.007). This is a <b>timing illusion</b>.</p>
+
+<h1>7. Step 5 — Studying each column (the Task 1 answer)</h1>
+<p>For each column we asked: does it predict? For how many days? In every year? In every sector? How fast does it change (fast-changing signals cost more to trade)? Does it add anything beyond free exchange data?</p>
+<div class="word"><b class="t">Incremental value</b>What a vendor column predicts after removing everything that free exchange data (prices, volume, delivery) already tells you. If nothing is left, why pay?</div>
+
+<h2>sentiment — do not pay</h2>
+<p>It only repeats what already happened that day. Used honestly (one day late), it predicts nothing, neither price direction nor how jumpy a stock will be.</p>
+
+<h2>retail_flow — do not pay</h2>
+<p>Pure noise. Its direction even flips between years (slightly negative in 2024, slightly positive in 2025).</p>
+
+<h2>analyst_rev — conditional: pay only after live proof</h2>
+<p>It worked in <b>12 of 12 months of 2023</b> and <b>10 of 12 of 2024</b>, then only <b>3 of 11 in 2025</b>. Scanning every possible break point, the sharpest change is <b>exactly 1 January 2025</b> (t = −5.3). The score itself did not change (same spread, same day-to-day behaviour); only its link to prices disappeared.</p>
+<img src="../../Parth_Raj_Singh/analyst_rev_monthly_ic.png" style="width:88%;">
+<p class="cap">analyst_rev month by month: blue = worked, red = reversed. The break is at January 2025.</p>
+<div class="eg"><b class="t">Example: the weather forecaster</b>A forecaster is right 90% of the time for two years, then becomes a coin flip on exactly 1 January, while the forecasts still look the same. You would suspect the "two great years" were written <b>after</b> the weather happened. In finance this is called <b>backfill</b>.</div>
+<div class="word"><b class="t">Backfill</b>When a vendor creates the "history" of a data series after the events happened. History built this way can look much better than the live product.</div>
+
+<h2>The best signal is free: delivery % × return</h2>
+<p>Delivery % shows how many traded shares were actually taken home (not bought and sold the same day).</p>
+<div class="eg"><b class="t">Example</b>A stock rises 3% on a day when delivery is low (lots of quick in-and-out trading): the rise tends to fall back. A stock rises 3% on a day when delivery is high (real buyers keeping the shares): the rise tends to continue.</div>
+<p>Result: 5-day IC <b>+0.030</b>, t = <b>5.3</b>, positive in <b>every year</b> (t = 3.9, 2.4, 3.1). It is built only from free exchange data. It works over 5 to 10 days, not 1, so it must be held for several days to beat costs.</p>
+<div class="eg"><b class="t">Example: why holding longer matters</b>Traded fully every day, this signal lost money after costs (Sharpe −1.85). Held for 5 days, it made money (Sharpe +1.70). This was an in-sample illustration; the final strategy chooses the holding period from past data only.</div>
+
+<h2>The Task 1 answer</h2>
+<table>
+<tr><th>Column</th><th>Same-day IC</th><th>Tradable IC (t)</th><th>Verdict</th></tr>
+<tr><td>sentiment</td><td class="n">+0.68</td><td class="n">−0.007 (−1.1)</td><td>Do not pay — timing illusion</td></tr>
+<tr><td>analyst_rev</td><td class="n">+0.03</td><td class="n">+0.028 (+4.7)</td><td>Conditional — broke in January 2025, needs live proof</td></tr>
+<tr><td>retail_flow</td><td class="n">+0.00</td><td class="n">−0.006 (−1.1)</td><td>Do not pay — noise</td></tr>
+</table>
+
+<h1>8. Step 6 — The 22 trading ideas</h1>
+<p>Every idea was written as a formula <b>before</b> testing. Each one gives every stock a score where <b>higher = buy</b>. Ideas that could work in either direction were added once for each direction (marked + and −).</p>
+<table>
+<tr><th>ID</th><th>The idea in plain words</th><th>Data used</th></tr>
+<tr><td>B0</td><td>Baseline: bet that today's move reverses tomorrow</td><td>Price</td></tr>
+<tr><td>F1 (k1, k5)</td><td>Same, but compared with the stock's own sector and adjusted for how jumpy the stock is; over 1 day or 5 days</td><td>Price</td></tr>
+<tr><td>F2a ±, F2b ±</td><td>The daytime move and the overnight gap, each tested in both directions</td><td>Open, close</td></tr>
+<tr><td>F3</td><td>Bet against stocks that closed near the day's high (end-of-day pressure)</td><td>High, low, close</td></tr>
+<tr><td>F4a, F4b</td><td>Delivery × return (F4a compares delivery across stocks; F4b compares it with the stock's own last 20 days)</td><td>Delivery, price</td></tr>
+<tr><td>F5a, F5b</td><td>Unusually high delivered volume (F5b adds the day's direction)</td><td>Volume, delivery</td></tr>
+<tr><td>F6a, F6b</td><td>60-day trend, skipping the last 5 days; F6b gives more weight to steady trends (your "every week +2%" idea)</td><td>Price</td></tr>
+<tr><td>V1a, V1b</td><td>Analyst revisions; V1b switches itself off when its last 60 days stopped working</td><td>analyst_rev</td></tr>
+<tr><td>V2a, V2b, V2c</td><td>Sentiment: plain; news vs no-news moves; news not yet in the price</td><td>sentiment</td></tr>
+<tr><td>V3a ±, V3b</td><td>Retail flow both directions; fade retail buying on low-delivery days</td><td>retail_flow, delivery</td></tr>
+</table>
+<p>Checks before use: exactly 22 ideas, no broken values, data on ≥ 99% of days, no signal for STK17 after it stopped, and the scramble-the-future test (all 22 unchanged before the cutoff).</p>
+<div class="key"><b class="t">22 formulas, about 10 real ideas</b>Some ideas are near-copies (for example B0, F1_k1, F2a− and F3 move almost together). A rule later (gate G4) stops two copies being picked at once.</div>
+<p>Your extra ideas: the <b>week-by-week view</b> became the 5-day holding period, and the <b>steady weekly growth</b> idea became F6b. Calendar patterns ("first week of the month goes up") were skipped, because they cancel out in a long-short book.</p>
+
+<h1>9. Step 7 — Turning an idea into a portfolio</h1>
+<p>Every idea goes through the same recipe, so the comparison is fair.</p>
+<ol>
+<li><b>Score:</b> take the idea's number for each stock.</li>
+<li><b>Cap extremes:</b> no score may be more than 3 "spreads" from the average (called <b>winsorising</b>), so one strange stock cannot dominate.</li>
+<li><b>Compare within each sector</b> using a z-score.
+<div class="word"><b class="t">z-score</b><span class="f">z = (value − average) ÷ spread</span>. It says how far above or below average something is. z = +1 means one "spread" above average.</div></li>
+<li><b>Turn into money:</b> positive z = buy, negative z = short, sized so the total is ₹0.50 long and ₹0.50 short per ₹1 (<b>gross exposure 1</b>).</li>
+<li><b>Hold for h days</b> (1, 3, 5 or 10).</li>
+</ol>
+<div class="eg"><b class="t">Example: one sector with 4 stocks</b>Scores: A = 3, B = 1, C = −1, D = −3. The average is 0, so A and B are above average (buy) and C and D below (short). Suppose this sector's share of the book is ₹0.50 in total. Sizing by score (3 + 1 + 1 + 3 = 8 parts): A gets 3/8 × ₹0.50 = ₹0.1875 long, B ₹0.0625 long, C ₹0.0625 short, D ₹0.1875 short. Longs ₹0.25 = shorts ₹0.25, so the sector is balanced.</div>
+<div class="word"><b class="t">Holding period and tranches</b>To hold for h days without trading everything daily, split the money into h equal parts (tranches). Each day only one part is renewed from that day's signal. The portfolio is the average of the last h days' targets.</div>
+<div class="eg"><b class="t">Example: h = 5</b>Monday's money part is set from Monday's signal and kept for 5 days; Tuesday's part from Tuesday's signal, and so on. Each day only about a fifth of the book is replaced, which saves trading cost.</div>
+<div class="key"><b class="t">How the holding period is chosen</b>From learning data only: test 1, 3, 5 and 10 days, and pick the <b>longest</b> one whose strength is within 10% of the best. Longer is cheaper to trade.</div>
+<p>One more rule: <b>STK17 is sold at its last close</b>, because a position cannot be held into a day with no price.</p>
+
+<h1>10. Step 8 — The trading simulator</h1>
+<p>The backtest engine counts the money day by day, exactly like a real account.</p>
+<table class="keep">
+<tr><th>Step each day</th><th>Formula</th></tr>
+<tr><td>1. Profit from yesterday's positions</td><td class="f">profit = Σ (position in stock × that stock's return)</td></tr>
+<tr><td>2. Positions drift with prices</td><td class="f">drifted position = position × (1 + stock return) ÷ (1 + profit)</td></tr>
+<tr><td>3. Trade to reach today's target</td><td class="f">turnover = Σ | target − drifted position |</td></tr>
+<tr><td>4. Pay the cost</td><td class="f">cost = 0.0005 × turnover</td></tr>
+<tr><td>5. Net result</td><td class="f">net = profit − cost</td></tr>
+</table>
+<div class="eg"><b class="t">Example of drift</b>You hold ₹10 of a stock and it rises 5%. You now hold ₹10.50. If tomorrow's target is ₹10, you only sell ₹0.50, not the whole thing.</div>
+<p>Day 1 pays to build the portfolio. Positions carry over from day to day, so switching ideas later also costs money, just like real life.</p>
+<h2>Tests the simulator passed</h2>
+<ul>
+<li>Perfect-foresight "cheat": Sharpe 111 and profit on 100% of days (the plumbing works).</li>
+<li>200 random strategies: average Sharpe about 0, and 95% inside the luck band (as theory says). After costs they average −3.35: trading noise burns money.</li>
+<li>Frozen prices: no trading after day 1. Real prices: only 1.6% a day, to undo drift.</li>
+<li>Fast simulator = slow step-by-step version, to 18 decimal places.</li>
+<li>Costs at 10 bps are exactly double those at 5 bps.</li>
+<li>STK17 sold exactly once; a portfolio holding it after its last day is refused.</li>
+</ul>
+
+<h1>11. Step 9 — The monthly exam rounds</h1>
+<p>This was your idea: <b>nested time-series cross-validation</b>, which we ran as a <b>walk-forward</b>.</p>
+<div class="word"><b class="t">Walk-forward</b>Learn from the past, trade the next month, then move forward one month and repeat. Every month is traded using only data from before it.</div>
+<div class="word"><b class="t">Nested</b>Two loops. The outer loop is the real exam (the next month). The inner loop is practice tests on recent past months, used to make choices.</div>
+
+<h2>The timeline</h2>
+<p>The data has 35 months. The first 12 (all of 2023) are only for learning. The other <b>23 months</b> (January 2024 to November 2025, 490 trading days) are each traded once as an "exam".</p>
+<pre>                  2023           2024           2025
+                  JFMAMJJASOND   JFMAMJJASOND   JFMAMJJASON
+Round 1  (Jan 24) LLLLLL112233   E...........   ...........
+Round 2  (Feb 24) LLLLLLL11223   3E..........   ...........
+   ...
+Round 13 (Jan 25) LLLLLLLLLLLL   LLLLLL112233   E..........
+   ...
+Round 23 (Nov 25) LLLLLLLLLLLL   LLLLLLLLLLLL   LLLL112233E
+
+L = learning   1 2 3 = practice tests   E = exam month traded   . = future, not seen</pre>
+<div class="eg"><b class="t">Round 1 in words</b>Learn from January to December 2023. Practice tests: July–August, September–October, November–December 2023. Pick the best ideas. Trade January 2024 every day and record the result. Then do the same for February 2024, and so on.</div>
+<ul>
+<li><b>Why 12 months of learning first?</b> Our best signal could not be told apart from luck with 2 months of data (t = 1.2), only weakly with 6 (t = 2.1), but clearly with 12 (t = 3.0).</li>
+<li><b>Why practice tests on the latest 6 months?</b> So an idea that stops working (like analyst revisions in 2025) fails its practice tests and gets dropped.</li>
+<li><b>A small gap at each boundary</b> (called a <b>purge</b>): the last few learning days are dropped, because their multi-day returns run into the next period.</li>
+</ul>
+
+<h2>Picking the ideas each month: the four gates</h2>
+<p>All 22 ideas are scored on the three practice tests (average Sharpe after costs) and ranked. Going down the ranking, an idea is admitted only if it passes all four gates, up to <b>3 ideas</b> per month.</p>
+<table>
+<tr><th>Gate</th><th>Rule</th><th>Why</th></tr>
+<tr><td>G1</td><td>Must beat the baseline B0 <b>and</b> make money after costs in practice</td><td>Never trade an idea that lost money (this was tightened after B0 scored −3 in practice)</td></tr>
+<tr><td>G2</td><td>Must predict correctly in at least 2 of the 3 practice tests</td><td>Consistency, not one lucky test</td></tr>
+<tr><td>G3</td><td>Must add something beyond plain reversal (t &gt; 2)</td><td>No "reversal in disguise"</td></tr>
+<tr><td>G4</td><td>Correlation with already-picked ideas below 0.5</td><td>No near-copies</td></tr>
+</table>
+<div class="eg"><b class="t">Round 1 result</b>V1a (analyst revisions) scored +3.58 and was admitted; V1b was identical, so G4 blocked it. F4b (delivery × return) scored +2.60 and was admitted; F4a was too similar. F5b scored +0.77 but failed G3. Everything else failed G1 or G2. So January 2024 traded <b>V1a + F4b</b>.</div>
+
+<h2>Combining the picked ideas</h2>
+<p>The month's picked ideas are averaged with <b>equal weights</b> into one portfolio. Where two ideas disagree on a stock, their trades cancel before anything is traded.</p>
+<div class="eg"><b class="t">Example of netting</b>Idea A says "buy ₹100 of STK05", idea B says "sell ₹60 of STK05". Combined, we just buy ₹40, and pay costs on ₹40 instead of ₹160. In Round 1, merging the two ideas traded <b>26% less</b> than running them separately.</div>
+
+<h2>Is this "one strategy"?</h2>
+<p>Yes. Testing 22 ideas is <b>research</b>. What we trade is <b>one book with one profit record</b>, so it is one strategy (an adaptive multi-signal strategy). Multi-strategy would mean separate books with separate money, which we never do.</p>
+<div class="eg"><b class="t">Cricket analogy</b>Trying 22 players in the nets = research. Picking your best XI = one team. Changing the XI each series based on form = still one team. Running two separate teams in two leagues = multi-team (that would be multi-strategy).</div>
+<p><b>Two clocks:</b> the choice of ideas is made <b>monthly</b>; the trading happens <b>every day</b> at the close (buy more, sell or hold, stock by stock). Re-choosing daily was rejected: the information barely changes day to day, and flip-flopping would only add switching costs.</p>
+<p><b>Official strategy:</b> the monthly re-picking (called Option A). <b>Comparison line declared in advance:</b> Round 1's pair kept unchanged forever (Option B).</p>
+
+<h1>12. Step 10 — Freezing the rules and the one big run</h1>
+<p>All rules were written into one page (<span class="f">docs/frozen_rules.md</span>), approved, and saved to GitHub <b>before</b> the run (commit 6679c94). The run code refuses to start if the strategy code changed after that commit. Then the 23 months were run <b>once</b>.</p>
+
+<h2>The Task 2 results (out of sample, January 2024 – November 2025)</h2>
+<table>
+<tr><th>Measure</th><th>Result</th><th>What it means</th></tr>
+<tr><td>Sharpe before costs</td><td class="n"><b>+3.36</b></td><td>Very strong before paying for trades</td></tr>
+<tr><td>Sharpe after 5 bps costs</td><td class="n"><b>+2.20</b></td><td>Still very good after paying for trades</td></tr>
+<tr><td>95% range of that Sharpe</td><td class="n">+0.96 to +3.55</td><td>Even the low end is above zero, so probably not luck</td></tr>
+<tr><td>Daily turnover</td><td class="n"><b>51%</b></td><td>Half the book traded each day (counting buys and sells; 25% one-way)</td></tr>
+<tr><td>Return after costs</td><td class="n">+12.1% a year</td><td>About +26% over the whole period</td></tr>
+<tr><td>Volatility</td><td class="n">5.5% a year</td><td>A calm ride</td></tr>
+<tr><td>Worst drawdown</td><td class="n">3.2%</td><td>17 Jan – 25 Feb 2025, recovered by 28 Jul 2025</td></tr>
+<tr><td>Break-even cost</td><td class="n">14.5 bps</td><td>Still profitable at almost 3× the assumed cost</td></tr>
+<tr><td>2024 / 2025 Sharpe after costs</td><td class="n">+3.37 / +0.97</td><td>2025 was much weaker</td></tr>
+</table>
+<div class="word"><b class="t">Drawdown</b>The biggest fall from a previous high point. A 3.2% drawdown means at worst you were 3.2% below your best level so far.</div>
+<div class="word"><b class="t">Break-even cost</b><span class="f">average daily profit before costs ÷ average daily turnover</span>. The trading cost at which the profit would become zero.</div>
+<div class="word"><b class="t">Cumulative return</b>All the daily results added up (compounded) over time. The chart below shows it.</div>
+<img src="../../Parth_Raj_Singh/cumulative_returns.png" style="width:96%;">
+<p class="cap">The Task 2 chart. Blue = our strategy (dashed before costs, solid after). Green = Round 1's pair kept fixed. Orange = baseline B0. Yellow = worst single idea.</p>
+
+<h2>Which ideas were picked</h2>
+<ul>
+<li><b>Delivery × return</b> (F4a or F4b) was traded in <b>all 23 months</b>. It is the core of the strategy, and it is free data.</li>
+<li><b>Analyst revisions</b> (V1a) were picked every month until February 2025, then <b>dropped automatically</b> after they broke. The worst drawdown happened exactly then.</li>
+<li><b>The steady-trend idea</b> (F6b, from your suggestion) joined from July 2025.</li>
+</ul>
+
+<h2>Comparisons and honesty checks</h2>
+<table>
+<tr><th>Line</th><th>Sharpe after costs</th><th>Lesson</th></tr>
+<tr><td>Our strategy</td><td class="n">+2.20</td><td>—</td></tr>
+<tr><td>Baseline B0 (simple reversal)</td><td class="n">−2.17</td><td>The simple idea loses money after costs</td></tr>
+<tr><td>Worst single idea (F2a+)</td><td class="n">−4.49</td><td>Bad ideas lose a lot</td></tr>
+<tr><td>Best single idea (F4b)</td><td class="n">+1.73</td><td>Combining beat the best single idea</td></tr>
+<tr><td>Round 1's pair kept fixed (Option B)</td><td class="n">+2.32</td><td>Re-picking monthly added safety, not profit (the difference is noise)</td></tr>
+<tr><td>Same rules with hindsight (all data)</td><td class="n">+2.31</td><td>Only +0.11 above the honest result, so little overfitting</td></tr>
+</table>
+<div class="word"><b class="t">Deflated (luck-adjusted) Sharpe</b>If you try 88 settings (22 ideas × 4 holding periods), the best one can look good by luck alone. The test asks: what is the best Sharpe luck would produce (about +1.78 here), and what is the chance our true Sharpe beats it? Answer: <b>72%</b>.</div>
+<div class="warn"><b class="t">A mistake we fixed here</b>The first version of this test said 1%. It wrongly treated the big differences between good and bad ideas (mostly trading costs) as "luck". With the correct luck size, measured with the random signals, the answer became about 70% (72% in the final code).</div>
+<div class="key"><b class="t">Why we did not "improve" the results afterwards</b>Any change designed after seeing the exam months (for example, removing analyst revisions from the start) would use the answer sheet, and there is no unseen data left to test it honestly. A well-reasoned +2.2 is worth more than a polished number nobody can trust.</div>
+
+<h1>13. Step 11 — Stress tests</h1>
+<p>Stress tests <b>test</b> the finished strategy under worse conditions. They never change it.</p>
+<img src="../../research/outputs/stage8/stress_tests.png" style="width:90%;">
+<p class="cap">After-cost Sharpe under each stress test.</p>
+<table>
+<tr><th>Stress test</th><th>Result</th><th>What it means</th></tr>
+<tr><td>Costs 10 / 15 / 20 bps</td><td class="n">+1.04 / −0.12 / −1.28</td><td>Profitable up to 14.5 bps</td></tr>
+<tr><td>Every trade one day late</td><td class="n">+2.42</td><td>No harm (the core signal works over days 2–10). Also proof of no hidden peeking: a strategy secretly using tomorrow's data would collapse when delayed</td></tr>
+<tr><td>Worst 10% of market days</td><td class="n">+0.5 bps/day</td><td>The market fell 1.41% on those days; we stayed slightly positive. Market sensitivity (beta) is almost zero (+0.017)</td></tr>
+<tr><td>Remove any one sector</td><td class="n">+1.76 to +2.26</td><td>Not dependent on one sector</td></tr>
+<tr><td>Remove the best stock</td><td class="n">+1.99</td><td>Profit is spread out</td></tr>
+<tr><td>Nearby rule settings</td><td class="n">+2.16 to +2.46</td><td>A flat "plateau": the result does not depend on exact choices</td></tr>
+<tr><td>Short-borrowing fee 2% / 5% / 10% a year</td><td class="n">+2.02 / +1.75 / +1.29</td><td>Survives even an expensive fee (your idea)</td></tr>
+</table>
+<div class="word"><b class="t">Beta</b>How much a strategy moves with the whole market. Beta 1 = moves exactly with it; beta 0 = ignores it. Ours: 0.017.</div>
+<div class="word"><b class="t">Plateau (vs spike)</b>If nearby settings give similar results (plateau), the result is trustworthy. If only one exact setting works (spike), it is probably luck.</div>
+
+<h2>Would we put real money on it?</h2>
+<div class="key"><b class="t">Yes to a small pilot, not yet to full size</b><b>For:</b> profitable after costs on 23 months it never saw, a 95% range above zero, break-even near 3× the cost, no market exposure, survives delays, sector removal and borrowing fees.<br><b>Against:</b> much weaker in 2025 (Sharpe +0.97), the data is synthetic, only 40 stocks, and borrowing shares to short may not always be possible.<br><b>Next:</b> confirm delivery × return on real NSE data, run the simple fixed pair alongside, re-check the signals monthly.</div>
+
+<h1>14. Step 12 — Packaging the submission and Task 3</h1>
+<h2>What was delivered</h2>
+<table>
+<tr><th>File</th><th>What it is</th></tr>
+<tr><td>code.py</td><td>One file (about 540 lines; pandas, numpy, matplotlib) that runs on data.csv in about 10 seconds and prints every number in the write-up, plus the two charts. Tested in an empty folder with both header names.</td></tr>
+<tr><td>writeup.pdf</td><td>2 pages, conclusions first: Task 1 verdicts, Task 2 design, results, chart, stress tests, real-money answer, Task 3.</td></tr>
+<tr><td>ai_log.pdf</td><td>About a third of a page: tools used (Claude Code, and Antigravity for a separate version whose numbers were not used), main prompts, and what you changed or decided.</td></tr>
+<tr><td>Parth_Raj_Singh.zip</td><td>The folder with exactly those three files.</td></tr>
+</table>
+<p><b>Another tool's results:</b> a table from a separate version made with Antigravity was compared. Ours was higher on almost every line (+2.20 vs +1.89 after costs), but the gap is within luck, and we did not switch versions after seeing both (that would be cherry-picking). It is listed in the AI log.</p>
+<p><b>Where everything lives (GitHub branch <span class="f">claude/ecstatic-ritchie-b9uv0a</span>):</b> <span class="f">docs/</span> holds the research notes and decision log, the pipeline, the frozen rules and the AI diary; <span class="f">research/</span> holds the code and reports for every stage; <span class="f">Parth_Raj_Singh/</span> holds the submission.</p>
+
+<h2>Task 3: a data source almost nobody uses</h2>
+<p>Several options were compared: vehicle registrations (VAHAN), power demand, crop prices at markets, daily air passengers, and trading-app rankings. You chose <b>power demand</b>, because its "winners minus losers" logic matches the strategy.</p>
+<pre>Heatwave → grid demand up (Grid-India, daily)
+         → coal power up → Coal India's monthly dispatch beats expectations   (the dated test)
+         → spot power price up (IEX, daily)
+              ├─ WIN:  power sellers and the power exchange
+              ├─ WIN:  AC and fan makers (a hot summer, seen before their results)
+              └─ LOSE: power-hungry factories (aluminium, steel, cement)</pre>
+<ul>
+<li><b>Data source:</b> Grid-India's daily reports (electricity demand and generation by fuel, every state) plus IEX's daily spot power price. Public, years of history, downloadable this week.</li>
+<li><b>Prediction:</b> Coal India's monthly production and dispatch figures, then the ripple of a demand surprise to winners and losers.</li>
+<li><b>Why it should work:</b> the grid reports daily; companies report monthly or quarterly; investors are slow to connect a heatwave to second-order winners and losers.</li>
+<li><b>First test:</b> does month-to-date coal generation predict Coal India's dispatch surprise and its stock move around the release? Then test a winners-minus-losers portfolio over the next month.</li>
+</ul>
+<div class="word"><b class="t">Ripple effect (second-order effect)</b>A change in one place that spreads to connected companies. Investors usually notice the first effect quickly but the ripple slowly, which is where an edge can come from.</div>
+
+<!-- ============================================================ PART C -->
+<h1 class="pb">15. Mistakes we caught</h1>
+<p>Checking every result before trusting it is a big part of this work. These mistakes were found and fixed, and all are recorded.</p>
+<table>
+<tr><th>Mistake</th><th>The fix</th></tr>
+<tr><td>Notes counted every row as independent (t = 6.3)</td><td>Per-day measurement: honest t = 5.3</td></tr>
+<tr><td>"xdate" called a vendor error</td><td>It was your own edit (you corrected the AI)</td></tr>
+<tr><td>"2 days above 8%"</td><td>Actually 3 (an earlier count used fewer days)</td></tr>
+<tr><td>An apparent ±1.238% cap on overnight gaps</td><td>Normal randomness, not a cap; not claimed</td></tr>
+<tr><td>A rule rated analyst_rev "pay" despite failing in 2025</td><td>Any negative year now means "conditional"</td></tr>
+<tr><td>The jumpiness test included the day it was measuring</td><td>Baseline moved to exclude those days</td></tr>
+<tr><td>A 1-day-only rule hid the 5-day delivery effect</td><td>All horizons checked</td></tr>
+<tr><td>The scramble test could not catch two kinds of signal</td><td>Open, high, low and close scrambled separately</td></tr>
+<tr><td>The trend idea would have "traded" STK17 after it stopped</td><td>Every signal goes blank on non-trading days</td></tr>
+<tr><td>"5× less trading" when holding 5 days</td><td>About half, per rupee invested (Sharpe unaffected)</td></tr>
+<tr><td>"Combining lowers costs" (it looked higher)</td><td>Netting measured directly: 26% less trading</td></tr>
+<tr><td>G1 let money-losing ideas through</td><td>G1 = beat B0 <b>and</b> make money</td></tr>
+<tr><td>Luck-adjusted Sharpe said 1%</td><td>Correct luck size: about 70% (72% in final code)</td></tr>
+<tr><td>A sentence said delay "costs performance" (numbers said the opposite)</td><td>Text now generated from the numbers</td></tr>
+</table>
+
+<h1>16. Questions you might be asked</h1>
+<h3>1. Why don't you pay for sentiment?</h3>
+<p>It is published the next morning. Its strong link is with the same day's move, which you can no longer trade. Used honestly, it predicts nothing.</p>
+<h3>2. Why do you think analyst_rev was backfilled?</h3>
+<p>It worked almost every month for two years, then stopped exactly on 1 January 2025, while the score itself looked the same. A slow decline would suggest crowding; a sudden break on a calendar date suggests the history was built after the fact.</p>
+<h3>3. What is your strategy in one sentence?</h3>
+<p>Each month, using only past data, pick up to three of 22 pre-written ideas that passed strict tests, blend them equally, and trade a sector- and dollar-neutral long-short book every day at the close.</p>
+<h3>4. How do you know it is not overfitted?</h3>
+<p>The rules were frozen in git before the single run; every month was traded with choices from earlier data only; hindsight adds only +0.11; nearby settings give similar results; and a one-day delay does not hurt.</p>
+<h3>5. What is the core signal, and why does it work?</h3>
+<p>Delivery × return. A price move with low delivery (quick in-and-out trading) tends to reverse; with high delivery (real buyers keeping shares) it tends to continue.</p>
+<h3>6. Why is 2025 weaker?</h3>
+<p>Analyst revisions stopped working in January 2025, and the remaining signals were weaker that year. The rules dropped analyst revisions automatically.</p>
+<h3>7. What is turnover, and why does it matter?</h3>
+<p>How much of the book is traded each day (51% here). Every rupee traded costs 5 bps, so high turnover eats profit. Holding positions for several days keeps it down.</p>
+<h3>8. Would you trade it?</h3>
+<p>A small pilot yes, full size not yet: confirm on real NSE data, check borrowing for shorts, and watch the 2025 weakness.</p>
+
+<h1>17. Glossary (A–Z)</h1>
+<table>
+<tr><th style="width:28%;">Word</th><th>Simple meaning</th></tr>
+<tr><td>Alpha / signal</td><td>A trading idea that scores stocks; higher = expected to do better</td></tr>
+<tr><td>Backfill</td><td>History created after the events happened</td></tr>
+<tr><td>Backtest</td><td>Simulated trading in the past with fixed rules</td></tr>
+<tr><td>Baseline (B0)</td><td>A simple reference strategy fixed in advance</td></tr>
+<tr><td>Basis point (bps)</td><td>0.01%. Our cost: 5 bps = 0.05% per rupee traded</td></tr>
+<tr><td>Beta</td><td>How much a strategy moves with the market (ours ≈ 0)</td></tr>
+<tr><td>Break-even cost</td><td>The trading cost at which profit becomes zero</td></tr>
+<tr><td>Close location (CLV)</td><td>Where the price closed within the day's low-to-high range</td></tr>
+<tr><td>Cumulative return</td><td>All daily results compounded over time</td></tr>
+<tr><td>Deflated Sharpe</td><td>Sharpe adjusted for how many ideas were tried</td></tr>
+<tr><td>Delisting</td><td>A stock stops trading on the exchange</td></tr>
+<tr><td>Delivery %</td><td>Share of traded shares actually taken into accounts</td></tr>
+<tr><td>Dollar-neutral</td><td>Money long = money short</td></tr>
+<tr><td>Drawdown</td><td>Biggest fall from a previous high</td></tr>
+<tr><td>Drift</td><td>Positions change size as prices move</td></tr>
+<tr><td>Frozen rules</td><td>Rules saved before the run, never changed after</td></tr>
+<tr><td>Gates (G1–G4)</td><td>The four tests an idea must pass to be picked</td></tr>
+<tr><td>Gross exposure</td><td>Total money in longs plus shorts (ours: ₹1)</td></tr>
+<tr><td>IC</td><td>How well a signal's ranking matches the next returns' ranking</td></tr>
+<tr><td>In-sample / out-of-sample</td><td>Data used to design rules / data the rules never saw</td></tr>
+<tr><td>Kurtosis</td><td>How often extreme days happen compared to a bell curve</td></tr>
+<tr><td>Long / short</td><td>Buy to profit from a rise / borrow and sell to profit from a fall</td></tr>
+<tr><td>Look-ahead bias</td><td>Using information not yet available at the time</td></tr>
+<tr><td>Luck band</td><td>The range random signals reach by pure chance</td></tr>
+<tr><td>Multiple testing</td><td>Testing many ideas makes lucky winners likely</td></tr>
+<tr><td>Nested walk-forward</td><td>Monthly exams with practice tests inside, using only past data</td></tr>
+<tr><td>Netting</td><td>Opposite trades cancelling before reaching the market</td></tr>
+<tr><td>Newey–West</td><td>A t-statistic fix for overlapping days</td></tr>
+<tr><td>Overfitting</td><td>Rules tuned to the past that fail on new data</td></tr>
+<tr><td>Panel data</td><td>Many items over many times (40 stocks × 750 days)</td></tr>
+<tr><td>Plateau</td><td>Similar results for nearby settings (trustworthy)</td></tr>
+<tr><td>Point-in-time</td><td>Using data only once it would really be known</td></tr>
+<tr><td>Pre-registration</td><td>Writing tests down before running them</td></tr>
+<tr><td>Purge</td><td>A small gap at boundaries so information does not leak</td></tr>
+<tr><td>Reversal / momentum</td><td>Moves tend to undo / moves tend to continue</td></tr>
+<tr><td>Ripple effect</td><td>A change spreading to connected companies</td></tr>
+<tr><td>Sector-neutral</td><td>Long and short balanced inside each sector</td></tr>
+<tr><td>Sharpe ratio</td><td>Profit per unit of risk</td></tr>
+<tr><td>SLB</td><td>Securities lending and borrowing: how you borrow shares to short in India</td></tr>
+<tr><td>Split</td><td>Shares cut into smaller pieces; old prices must be adjusted</td></tr>
+<tr><td>Stress test</td><td>Checking the strategy under worse conditions</td></tr>
+<tr><td>Synthetic data</td><td>Made-up data created for testing</td></tr>
+<tr><td>t-statistic</td><td>How sure we are a result is not luck (&gt; 2 probably real, &gt; 3 strict)</td></tr>
+<tr><td>Tranche</td><td>One of h equal parts of money, each held for h days</td></tr>
+<tr><td>Turnover</td><td>How much of the book is traded each day</td></tr>
+<tr><td>Vendor</td><td>A company that sells data</td></tr>
+<tr><td>Winsorising</td><td>Capping extreme values</td></tr>
+<tr><td>z-score</td><td>How many "spreads" a value is above or below average</td></tr>
+</table>
+
+<h1>18. Formula sheet</h1>
+<table>
+<tr><th style="width:30%;">What</th><th>Formula</th><th style="width:30%;">Note</th></tr>
+<tr><td>Daily return</td><td class="f">r = close ÷ previous close − 1</td><td>₹100 → ₹103 = +3%</td></tr>
+<tr><td>Overnight gap</td><td class="f">g = open ÷ previous close − 1</td><td></td></tr>
+<tr><td>Intraday move</td><td class="f">n = close ÷ open − 1</td><td>(1 + r) = (1 + g) × (1 + n)</td></tr>
+<tr><td>Close location</td><td class="f">CLV = (2×close − high − low) ÷ (high − low)</td><td>−1 at low, +1 at high</td></tr>
+<tr><td>z-score</td><td class="f">z = (value − average) ÷ spread</td><td>Capped at ±3</td></tr>
+<tr><td>Rank IC (one day)</td><td class="f">correlation( rank of signal, rank of next-day return )</td><td>Averaged over all days</td></tr>
+<tr><td>t-statistic (idea)</td><td class="f">t ≈ average ÷ ( spread ÷ √number of days )</td><td>Newey–West corrects for overlap</td></tr>
+<tr><td>Delivery × return (idea)</td><td class="f">(delivery − its normal level) × today's return</td><td>F4b: normal = the stock's own last 20 days</td></tr>
+<tr><td>60-day trend (F6)</td><td class="f">return from 65 days ago to 5 days ago</td><td>Skips the last week</td></tr>
+<tr><td>Weights</td><td class="f">weight = z ÷ (sum of all |z|)</td><td>₹0.50 long, ₹0.50 short</td></tr>
+<tr><td>Holding with tranches</td><td class="f">book = average of the last h days' targets</td><td>h = 1, 3, 5 or 10</td></tr>
+<tr><td>Daily profit</td><td class="f">Σ (yesterday's weight × today's return)</td><td>Per ₹1 of capital</td></tr>
+<tr><td>Drift</td><td class="f">weight × (1 + return) ÷ (1 + profit)</td><td>Before trading</td></tr>
+<tr><td>Turnover</td><td class="f">Σ | new weight − drifted weight |</td><td>Ours: 51% a day</td></tr>
+<tr><td>Cost</td><td class="f">0.0005 × turnover</td><td>5 bps per rupee</td></tr>
+<tr><td>Net return</td><td class="f">profit − cost</td><td></td></tr>
+<tr><td>Sharpe ratio</td><td class="f">average daily net ÷ spread of daily net × √252</td><td>Ours: +2.20</td></tr>
+<tr><td>Break-even cost</td><td class="f">average daily profit before costs ÷ average daily turnover</td><td>Ours: 14.5 bps</td></tr>
+<tr><td>Drawdown</td><td class="f">1 − today's wealth ÷ highest wealth so far</td><td>Worst: 3.2%</td></tr>
+<tr><td>Beta</td><td class="f">covariance(strategy, market) ÷ variance(market)</td><td>Ours: 0.017</td></tr>
+<tr><td>Luck in one Sharpe</td><td class="f">about √(252 ÷ number of days)</td><td>0.72 for 490 days</td></tr>
+<tr><td>Best Sharpe from N lucky tries</td><td class="f">luck × (about 2.5 for N = 88)</td><td>+1.78 here; ours beats it with 72% probability</td></tr>
+</table>
+<p class="small">Every number in this guide comes from the project's own outputs: code.py (the submitted file) and the stage reports in the research folder.</p>
+
+</body>
+</html>

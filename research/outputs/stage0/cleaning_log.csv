@@ -1,0 +1,46 @@
+step,ticker,date,detail
+duplicate_removed,STK29,2023-01-24,exact duplicate row dropped
+duplicate_removed,STK31,2023-01-30,exact duplicate row dropped
+duplicate_removed,STK11,2023-02-01,exact duplicate row dropped
+duplicate_removed,STK04,2023-05-03,exact duplicate row dropped
+duplicate_removed,STK26,2023-05-04,exact duplicate row dropped
+duplicate_removed,STK18,2023-05-30,exact duplicate row dropped
+duplicate_removed,STK38,2023-07-18,exact duplicate row dropped
+duplicate_removed,STK13,2023-09-01,exact duplicate row dropped
+duplicate_removed,STK17,2023-09-04,exact duplicate row dropped
+duplicate_removed,STK20,2023-12-20,exact duplicate row dropped
+duplicate_removed,STK19,2023-12-25,exact duplicate row dropped
+duplicate_removed,STK35,2024-01-08,exact duplicate row dropped
+duplicate_removed,STK03,2024-02-21,exact duplicate row dropped
+duplicate_removed,STK06,2024-04-24,exact duplicate row dropped
+duplicate_removed,STK01,2024-04-25,exact duplicate row dropped
+duplicate_removed,STK12,2024-04-25,exact duplicate row dropped
+duplicate_removed,STK27,2024-05-06,exact duplicate row dropped
+duplicate_removed,STK22,2024-05-21,exact duplicate row dropped
+duplicate_removed,STK07,2024-05-31,exact duplicate row dropped
+duplicate_removed,STK04,2024-06-28,exact duplicate row dropped
+duplicate_removed,STK19,2024-07-18,exact duplicate row dropped
+duplicate_removed,STK19,2024-09-13,exact duplicate row dropped
+duplicate_removed,STK12,2024-09-16,exact duplicate row dropped
+duplicate_removed,STK24,2024-09-23,exact duplicate row dropped
+duplicate_removed,STK06,2024-09-24,exact duplicate row dropped
+duplicate_removed,STK21,2024-09-30,exact duplicate row dropped
+duplicate_removed,STK33,2024-10-08,exact duplicate row dropped
+duplicate_removed,STK05,2024-10-15,exact duplicate row dropped
+duplicate_removed,STK01,2024-12-04,exact duplicate row dropped
+duplicate_removed,STK28,2025-02-17,exact duplicate row dropped
+duplicate_removed,STK31,2025-03-18,exact duplicate row dropped
+duplicate_removed,STK32,2025-04-15,exact duplicate row dropped
+duplicate_removed,STK29,2025-04-30,exact duplicate row dropped
+duplicate_removed,STK08,2025-05-12,exact duplicate row dropped
+duplicate_removed,STK38,2025-05-14,exact duplicate row dropped
+duplicate_removed,STK33,2025-05-28,exact duplicate row dropped
+duplicate_removed,STK19,2025-06-26,exact duplicate row dropped
+duplicate_removed,STK02,2025-07-10,exact duplicate row dropped
+duplicate_removed,STK03,2025-07-24,exact duplicate row dropped
+duplicate_removed,STK03,2025-08-07,exact duplicate row dropped
+duplicate_removed,STK04,2025-09-02,exact duplicate row dropped
+duplicate_removed,STK34,2025-11-06,exact duplicate row dropped
+bad_tick_repaired,STK11,2025-01-14,close 6907.42 -> 690.742 (decimal shift x10)
+split_adjusted,STK18,2024-02-01,"2-for-1 split: earlier prices /2, volume x2"
+delisting_marked,STK17,2025-01-23,last row before the panel ends; exit at this close
